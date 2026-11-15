@@ -118,14 +118,12 @@ Service permissions" until this is filled in (**App content → Foreground servi
 or **Go to declaration** on the release page). The app uses a foreground service of type
 **dataSync** so downloads continue when the user leaves the app.
 
-- Under **Data sync**, tick **Network transfer: Upload or download**.
-- Description, if the form asks for one:
+- Under **Data sync → Network processing**, tick **Other** (the form has no "download" option;
+  the other choices are backing up/restoring, media transcoding and importing/exporting).
+- Description of the task:
 
 ```
-When the user taps Download, Grabbly downloads the video or photo they chose from the Grabbly
-server and saves it to the phone's gallery. The download runs as a foreground service with a
-visible progress notification, so it isn't interrupted if the user switches apps. The user
-starts every download themselves, and the service stops as soon as the file is saved.
+User-initiated file download: when the user taps Download, the app downloads the video or photo they chose from our server and saves it to the gallery, with a progress notification. It stops as soon as the file is saved.
 ```
 
 - What happens if the task is deferred or interrupted, if asked:
