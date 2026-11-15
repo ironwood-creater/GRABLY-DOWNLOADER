@@ -132,9 +132,17 @@ User-initiated file download: when the user taps Download, the app downloads the
 The user would not get the file they asked for and would have to start the download again.
 ```
 
-- Video link: record the phone's screen while starting a download, leaving the app and pulling
-  down the notification shade to show the progress notification. Upload it to YouTube as
-  Unlisted (or to Google Drive, shared with "Anyone with the link") and paste the link.
+- Video link (the form asks only for this once **Other** is ticked):
+
+```
+https://grabbly-downloader-server.vercel.app/download/grabbly-background-download.mp4
+```
+
+  It is a captioned recording of the real app on an emulator: the user pastes a link, picks a
+  quality, leaves the app, and the progress notification runs until the file is saved. To make
+  it again, run the "Demo video" workflow, then `store/promo/background_download_video.py`.
+  If the form doesn't accept this address, upload the same file to YouTube as Unlisted and
+  paste that link.
 
 Play Console also warns that the bundle "contains native code, and you've not uploaded debug
 symbols". That is about libandroidx.graphics.path.so, a small library from Google's Compose
