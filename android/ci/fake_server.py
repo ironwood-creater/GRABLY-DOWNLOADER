@@ -8,6 +8,7 @@ emulator reaches it at http://10.0.2.2:8000.
 """
 import json
 import os
+import time
 from urllib.parse import parse_qs, urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -15,6 +16,10 @@ from pathlib import Path
 MEDIA = Path(__file__).resolve().parent / "media"
 SIZE = 300_000
 MB = 1_048_576
+# The "sunny.trails" sample downloads slowly, like a large video on a real connection, so the
+# progress notification can be seen and recorded (DemoVideoTest)
+SLOW_SIZE = 24 * MB
+SLOW_SECONDS = 24
 
 
 def video(platform, name, url, title, uploader, duration, thumb, options):
@@ -39,6 +44,10 @@ VIDEOS = {
                         "Street food tour: 10 dishes under $5", "@foodie.maps", 74, "food",
                         [opt("v1080", "video", "MP4", "1080p", int(31.6 * MB)), opt("v720", "video", "MP4", "720p", int(18.2 * MB)),
                          opt("audio", "audio", "MP3", "Audio only", int(1.7 * MB))]),
+    "sunny.trails": video("tiktok", "TikTok", "https://www.tiktok.com/@sunny.trails/video/7312345678901",
+                          "Sunset road trip along the coast", "@sunny.trails", 96, "sunset",
+                          [opt("v1080", "video", "MP4", "1080p", SLOW_SIZE), opt("v720", "video", "MP4", "720p", int(13.6 * MB)),
+                           opt("audio", "audio", "MP3", "Audio only", int(1.9 * MB))]),
     "/p/Ccarousel": dict(
         video("instagram", "Instagram", "https://www.instagram.com/p/Ccarousel/", "Beach day album", "@ava.travels", 9, "ocean",
               [opt("v720", "video", "MP4", "720p", SIZE)]),
@@ -72,6 +81,27 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _send_slowly(self, size, seconds, filename):
+        self.send_response(200)
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Content-Length", str(size))
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.end_headers()
+        block = os.urandom(64 * 1024)
+        steps = seconds * 10
+        sent = 0
+        try:
+            for step in range(1, steps + 1):
+                target = size * step // steps
+                while sent < target:
+                    part = block[: min(len(block), target - sent)]
+                    self.wfile.write(part)
+                    sent += len(part)
+                self.wfile.flush()
+                time.sleep(0.1)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # the app cancelled the download
+
     def do_POST(self):
         length = int(self.headers.get("Content-Length") or 0)
         request = json.loads(self.rfile.read(length) or b"{}")
@@ -93,6 +123,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.path.startswith("/api/download"):
             return self._send(404, b'{"error": "Not found"}', "application/json")
         query = parse_qs(urlsplit(self.path).query)
+        if "sunny.trails" in query.get("url", [""])[0]:
+            return self._send_slowly(SLOW_SIZE, SLOW_SECONDS, "Sunset road trip along the coast.mp4")
         if query.get("option") == ["photo"]:
             item = query.get("item", ["1"])[0]
             return self._send(200, (MEDIA / "sunset.jpg").read_bytes(), "image/jpeg",

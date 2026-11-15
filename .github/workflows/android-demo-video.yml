@@ -1,0 +1,86 @@
+# Records the video Google Play asks for in the "Foreground service permissions" declaration:
+# a download started in the app that keeps going, with its progress notification, after the
+# user leaves the app. Runs the real app on an emulator (DemoVideoTest) and commits the
+# recording to android/store/promo/background-download-raw.mp4.
+# Runs when this file or DemoVideoTest.kt changes, or from the Actions tab.
+name: Demo video
+
+on:
+  push:
+    branches: [claude/blissful-knuth-6pfc4b]
+    paths:
+      - ".github/workflows/android-demo-video.yml"
+      - "android/app/src/androidTest/java/com/grabbly/downloader/DemoVideoTest.kt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: demo-video-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: android
+    env:
+      FAKE_SERVER: http://10.0.2.2:8000
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Start the stand-in server
+        run: nohup python3 ci/fake_server.py > "$RUNNER_TEMP/fake-server.log" 2>&1 &
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Build the app and its device tests
+        run: ./gradlew assembleDebug assembleDebugAndroidTest -Pgrabbly.apiBaseUrl="$FAKE_SERVER"
+
+      - name: Record the video
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: Nexus 5X
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          working-directory: android
+          script: |
+            ./gradlew connectedDebugAndroidTest -Pgrabbly.apiBaseUrl="$FAKE_SERVER" -Pandroid.testInstrumentationRunnerArguments.class=com.grabbly.downloader.DemoVideoTest || (adb logcat -d -t 200 '*:E' ; find app/build/outputs/androidTest-results -name '*.xml' -exec grep -h -B1 -A60 '<failure' {} + | head -120 ; echo "The test failed; keeping whatever was recorded")
+            adb shell ls -la /data/local/tmp/grabbly-demo/
+            adb pull /data/local/tmp/grabbly-demo/background-download.mp4 store/promo/background-download-raw.mp4
+            ls -la store/promo
+
+      - name: Commit the recording
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f store/promo/background-download-raw.mp4
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Record the background download demo video on the emulator"
+          # GitHub sometimes rejects a push with a passing server error: try a few times
+          for wait in 2 4 8 16; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep "$wait"
+          done
+          exit 1
+
+      - name: Stand-in server log
+        if: always()
+        run: cat "$RUNNER_TEMP/fake-server.log" || true
