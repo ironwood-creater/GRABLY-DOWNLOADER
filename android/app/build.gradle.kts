@@ -56,8 +56,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Puts function names of native libraries in the bundle, so Play Console can read their crash reports
-            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
         }
     }
 

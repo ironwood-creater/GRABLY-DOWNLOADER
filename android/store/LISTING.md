@@ -113,19 +113,35 @@ the user enters, sent to the Grabbly server to look up and download the video.
 
 ### Foreground service declaration
 
-The app uses a foreground service of type **dataSync** so downloads continue when the user
-leaves the app. In **App content → Foreground service permissions**, pick *Data sync* and
-describe it like this:
+Play Console blocks a release with "You must let us know whether your app uses any Foreground
+Service permissions" until this is filled in (**App content → Foreground service permissions**,
+or **Go to declaration** on the release page). The app uses a foreground service of type
+**dataSync** so downloads continue when the user leaves the app.
+
+- Under **Data sync**, tick **Network transfer: Upload or download**.
+- Description, if the form asks for one:
 
 ```
-When the user taps Download, the app downloads the chosen video file from the Grabbly server
-and saves it to the phone's gallery. The download runs as a user-visible foreground service
-with a progress notification so it isn't interrupted if the user switches apps. It stops as
-soon as the file is saved.
+When the user taps Download, Grabbly downloads the video or photo they chose from the Grabbly
+server and saves it to the phone's gallery. The download runs as a foreground service with a
+visible progress notification, so it isn't interrupted if the user switches apps. The user
+starts every download themselves, and the service stops as soon as the file is saved.
 ```
 
-Play asks for a short video showing this: record the screen while starting a download, leaving
-the app and pulling down the notification shade to show the progress notification.
+- What happens if the task is deferred or interrupted, if asked:
+
+```
+The user would not get the file they asked for and would have to start the download again.
+```
+
+- Video link: record the phone's screen while starting a download, leaving the app and pulling
+  down the notification shade to show the progress notification. Upload it to YouTube as
+  Unlisted (or to Google Drive, shared with "Anyone with the link") and paste the link.
+
+Play Console also warns that the bundle "contains native code, and you've not uploaded debug
+symbols". That is about libandroidx.graphics.path.so, a small library from Google's Compose
+toolkit that ships without symbols; `debugSymbolLevel` has nothing to extract from it. The
+warning doesn't block a release and can be ignored.
 
 ### Permissions the app uses
 
