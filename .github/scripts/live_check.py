@@ -81,12 +81,17 @@ def main():
     status, _, body, _, t = request("GET", "/api/health")
     line(status == 200, f"health {status} {body.decode(errors='replace')} in {t:.1f}s")
 
-    # Test builds of the Android app in public/download: served whole, as an Android package
-    for apk in sorted((Path(__file__).resolve().parents[2] / "public" / "download").glob("*.apk")):
-        s, h, head, size, t = request("GET", "/download/" + urllib.parse.quote(apk.name), read_limit=4)
-        ok = s == 200 and size == apk.stat().st_size and head == b"PK\x03\x04" \
-            and "android.package-archive" in h.get("Content-Type", "")
-        line(ok, f"app download {apk.name}: {s} {h.get('Content-Type')} {size} of {apk.stat().st_size} bytes in {t:.1f}s")
+    # Files in public/download are served whole: test builds of the Android app as an Android
+    # package, demo videos as MP4
+    downloads = Path(__file__).resolve().parents[2] / "public" / "download"
+    for file in sorted(downloads.glob("*.apk")) + sorted(downloads.glob("*.mp4")):
+        s, h, head, size, t = request("GET", "/download/" + urllib.parse.quote(file.name), read_limit=12)
+        if file.suffix == ".apk":
+            right_kind = head[:4] == b"PK\x03\x04" and "android.package-archive" in h.get("Content-Type", "")
+        else:
+            right_kind = head[4:8] == b"ftyp" and h.get("Content-Type", "").startswith("video/mp4")
+        ok = s == 200 and size == file.stat().st_size and right_kind
+        line(ok, f"download {file.name}: {s} {h.get('Content-Type')} {size} of {file.stat().st_size} bytes in {t:.1f}s")
 
     for platform, links in SAMPLES.items():
         for link in links:
