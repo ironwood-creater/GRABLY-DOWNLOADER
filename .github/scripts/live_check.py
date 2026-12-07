@@ -129,7 +129,7 @@ def check_old_address():
     """The old address serves the API in place (for app 1.3.0) and sends everything else here."""
     status, _, body, _, _ = request("GET", OLD_BASE + "/api/health")
     line(status == 200 and b'"ok"' in body, f"old address API health {status} (app 1.3.0 still uses it)")
-    for path in ("/", "/privacy", "/download/grabbly-background-download.mp4"):
+    for path in ("/", "/privacy", "/download/grabbly-background-download.mp4", "/download/Grabbly-1.3.0.apk"):
         req = urllib.request.Request(OLD_BASE + path, method="HEAD", headers=UA)
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
