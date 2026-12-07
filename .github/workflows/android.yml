@@ -94,13 +94,21 @@ jobs:
             echo "::error title=Upload key::The UPLOAD_KEY_ALIAS secret should be grabbly-upload."
             exit 1
           fi
+          # The upload key Google Play has on file (its certificate is public). Another key would make
+          # Play refuse the bundle, so stop here instead.
+          expected="C4:49:CA:00:66:35:AB:1A:82:B0:24:F8:C8:75:6D:47:87:5E:87:10:6D:DF:3F:0C:58:2B:A6:66:0F:3E:63:A2"
+          actual=$(keytool -list -v -keystore "$RUNNER_TEMP/upload.jks" -storepass "$store_pw" -alias "$alias" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1)
+          if [ "$actual" != "$expected" ]; then
+            echo "::error title=Upload key::This isn't the upload key Google Play knows (its SHA-256 is $actual; Play expects $expected). Use grabbly-upload-key.jks."
+            exit 1
+          fi
           {
             echo "GRABLY_KEYSTORE_FILE=$RUNNER_TEMP/upload.jks"
             echo "GRABLY_KEYSTORE_PASSWORD=$store_pw"
             echo "GRABLY_KEY_ALIAS=$alias"
             echo "GRABLY_KEY_PASSWORD=$key_pw"
           } >> "$GITHUB_ENV"
-          echo "The release is signed with the upload key." >> "$GITHUB_STEP_SUMMARY"
+          echo "The release is signed with the upload key Google Play knows (SHA-256 $actual)." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build the release (Google Play bundle and APK)
         run: ./gradlew bundleRelease assembleRelease -Pgrably.apiBaseUrl="$API_BASE_URL" -Pgrably.versionCode="$((RUN_NUMBER + 100))"

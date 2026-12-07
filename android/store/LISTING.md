@@ -12,6 +12,20 @@ Everything Play Console asks for, ready to paste. Graphics are in this folder:
 
 Play shows 2 to 8 phone screenshots. There are 12 here; the 8 marked ★ below are the recommended set, in this order.
 
+The app's ID on Google Play is `com.grabbly.downloader`, from when the app was called Grabbly.
+Play locks an app's ID after the first upload, so it keeps the double b. Nobody sees it except in
+the store's web address (play.google.com/store/apps/details?id=com.grabbly.downloader).
+
+## Release notes ("What's new")
+
+For version 1.3.1 (the rename back to Grably), 500 characters max:
+
+```
+Grabbly is now Grably! Same app, new name.
+• New downloads are saved in the Grably folders: Movies/Grably, Pictures/Grably and Music/Grably
+• Your earlier downloads, private folder and settings are all kept
+```
+
 ## Main store listing
 
 **App name** (30 characters max)
