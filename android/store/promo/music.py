@@ -1,4 +1,4 @@
-"""An original 15-second upbeat electronic track for the Grabbly promo video.
+"""An original 15-second upbeat electronic track for the Grably promo video.
 
 128 BPM, 8 bars (exactly 15 s), C major, chords C - G - Am - F twice.
 Bar 1: intro (pad, filtered arpeggio, rising noise). Bars 2-7: full groove (kick, clap, hats,

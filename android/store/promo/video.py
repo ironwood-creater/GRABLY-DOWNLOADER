@@ -1,8 +1,8 @@
-"""Renders the 15-second Grabbly promo video (1920x1080, 30 fps) with music.py's track.
+"""Renders the 15-second Grably promo video (1920x1080, 30 fps) with music.py's track.
 
     pip install pillow numpy scipy imageio-ffmpeg
     python android/store/promo/music.py /tmp/music.wav
-    python android/store/promo/video.py android/store/screenshots/raw /tmp/music.wav android/store/promo/grabbly-promo.mp4
+    python android/store/promo/video.py android/store/screenshots/raw /tmp/music.wav android/store/promo/grably-promo.mp4
 
 Upload the MP4 to YouTube and paste its link into Play Console (Main store listing → Video).
 
@@ -34,7 +34,7 @@ SCENES = [  # title, subtitle, screenshot
     ("Pick your quality", "Up to 1080p, or just the sound as MP3", "04-quality"),
     ("Save photos & albums", "Every video and photo in a post", "05-album"),
     ("Watch in the app", "A built-in player and photo viewer", "07-player"),
-    ("Many links at once", "Paste a list. Grabbly does the rest.", "08-batch"),
+    ("Many links at once", "Paste a list. Grably does the rest.", "08-batch"),
     ("Your private folder", "Locked with your fingerprint or PIN", "12-private-dark"),
 ]
 
@@ -130,10 +130,10 @@ def main(raw_dir, music, out):
         })
 
     icon_big = shadowed(rounded_icon(250), blur=30, alpha=170)[0]
-    word = text_layer("Grabbly", font("outfit_bold", 150), WHITE)
+    word = text_layer("Grably", font("outfit_bold", 150), WHITE)
     tagline = text_layer("Save videos in a couple of taps", font("inter_medium", 46), TEAL_LIGHT)
     icon_small = shadowed(rounded_icon(170), blur=24, alpha=170)[0]
-    end_word = text_layer("Grabbly", font("outfit_bold", 120), WHITE)
+    end_word = text_layer("Grably", font("outfit_bold", 120), WHITE)
     end_line = text_layer("The free video saver for Android", font("inter_medium", 44), TEAL_LIGHT)
     chips = [pill(t, font("inter_semibold", 30)) for t in ("Free", "No sign-up", "MP4 & MP3", "Photos too")]
 
@@ -207,7 +207,7 @@ def main(raw_dir, music, out):
     if encoder.wait() != 0:
         raise SystemExit("ffmpeg failed")
     if thumbnail:
-        thumbnail.resize((1280, 720), Image.LANCZOS).save(Path(out).with_name("grabbly-promo-thumbnail.jpg"), quality=92)
+        thumbnail.resize((1280, 720), Image.LANCZOS).save(Path(out).with_name("grably-promo-thumbnail.jpg"), quality=92)
     print("wrote", out)
 
 

@@ -42,8 +42,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabbly.downloader.appContainer
 import com.grabbly.downloader.data.LinkDetector
 import com.grabbly.downloader.ui.components.PlatformBadge
-import com.grabbly.downloader.ui.icons.GrabblyIcons
-import com.grabbly.downloader.ui.theme.grabbly
+import com.grabbly.downloader.ui.icons.GrablyIcons
+import com.grabbly.downloader.ui.theme.grably
 import com.grabbly.downloader.util.QualityPreference
 import com.grabbly.downloader.util.SystemActions
 
@@ -66,7 +66,7 @@ fun BatchScreen(viewModel: BatchViewModel, onBack: () -> Unit, onOpenDownloads: 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(GrabblyIcons.ChevronLeft, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
+                Icon(GrablyIcons.ChevronLeft, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
             }
             Text("Several links", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
         }
@@ -81,9 +81,9 @@ fun BatchScreen(viewModel: BatchViewModel, onBack: () -> Unit, onOpenDownloads: 
             ) {
                 Text(
                     "Paste links from TikTok, Instagram, Facebook, X, Pinterest, Twitch or Tumblr, one per line. " +
-                        "Grabbly downloads them one after another.",
+                        "Grably downloads them one after another.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.grabbly.muted,
+                    color = MaterialTheme.grably.muted,
                 )
                 Spacer(Modifier.height(14.dp))
                 OutlinedTextField(
@@ -101,7 +101,7 @@ fun BatchScreen(viewModel: BatchViewModel, onBack: () -> Unit, onOpenDownloads: 
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     TextButton(onClick = { viewModel.paste(SystemActions.readClipboard(context)) }) {
-                        Icon(GrabblyIcons.Clipboard, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(GrablyIcons.Clipboard, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
                         Text("Paste")
                     }
@@ -129,7 +129,7 @@ fun BatchScreen(viewModel: BatchViewModel, onBack: () -> Unit, onOpenDownloads: 
                         else -> "${quality.label} or the closest"
                     } + ". You can change this in Settings.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.grabbly.muted,
+                    color = MaterialTheme.grably.muted,
                 )
                 Spacer(Modifier.height(18.dp))
                 Button(
@@ -143,7 +143,7 @@ fun BatchScreen(viewModel: BatchViewModel, onBack: () -> Unit, onOpenDownloads: 
                         .fillMaxWidth()
                         .height(52.dp),
                 ) {
-                    Icon(GrabblyIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(GrablyIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(if (found.supported.isEmpty()) "Download all" else "Download all (${found.supported.size})")
                 }
@@ -200,7 +200,7 @@ private fun LinkRow(row: BatchRow) {
                 Text(
                     row.url.removePrefix("https://").removePrefix("www."),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.grabbly.muted,
+                    color = MaterialTheme.grably.muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -220,8 +220,8 @@ private fun LinkRow(row: BatchRow) {
             Spacer(Modifier.width(8.dp))
             when (row.status) {
                 BatchStatus.Finding -> CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
-                BatchStatus.Added -> Icon(GrabblyIcons.Check, contentDescription = "Added", tint = MaterialTheme.grabbly.success, modifier = Modifier.size(18.dp))
-                BatchStatus.Failed -> Icon(GrabblyIcons.Close, contentDescription = "Failed", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
+                BatchStatus.Added -> Icon(GrablyIcons.Check, contentDescription = "Added", tint = MaterialTheme.grably.success, modifier = Modifier.size(18.dp))
+                BatchStatus.Failed -> Icon(GrablyIcons.Close, contentDescription = "Failed", tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
                 BatchStatus.Waiting -> Unit
             }
         }

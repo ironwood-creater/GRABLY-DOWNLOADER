@@ -37,13 +37,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import coil3.compose.AsyncImage
 import com.grabbly.downloader.data.Platform
-import com.grabbly.downloader.ui.icons.GrabblyIcons
+import com.grabbly.downloader.ui.icons.GrablyIcons
 import com.grabbly.downloader.ui.theme.Brand
-import com.grabbly.downloader.ui.theme.grabbly
+import com.grabbly.downloader.ui.theme.grably
 
 /** The app logo: teal G on a navy rounded square. */
 @Composable
-fun GrabblyMark(modifier: Modifier = Modifier, size: Dp = 40.dp) {
+fun GrablyMark(modifier: Modifier = Modifier, size: Dp = 40.dp) {
     val shape = RoundedCornerShape(size * 0.27f)
     Box(
         modifier
@@ -52,7 +52,7 @@ fun GrabblyMark(modifier: Modifier = Modifier, size: Dp = 40.dp) {
             .background(Brand.Navy900)
             .border(1.dp, Brand.Teal500.copy(alpha = 0.35f), shape),
     ) {
-        Icon(GrabblyIcons.LogoG, contentDescription = null, tint = Brand.Teal500, modifier = Modifier.fillMaxSize())
+        Icon(GrablyIcons.LogoG, contentDescription = null, tint = Brand.Teal500, modifier = Modifier.fillMaxSize())
     }
 }
 
@@ -82,16 +82,16 @@ private class BrandStyle(val background: Brush, val icon: ImageVector, val tint:
 private fun solid(hex: Long) = Brush.linearGradient(listOf(Color(hex), Color(hex)))
 
 private fun brandStyle(platform: Platform): BrandStyle = when (platform) {
-    Platform.TikTok -> BrandStyle(solid(0xFF000000), GrabblyIcons.BrandTikTok)
+    Platform.TikTok -> BrandStyle(solid(0xFF000000), GrablyIcons.BrandTikTok)
     Platform.Instagram -> BrandStyle(
         Brush.linearGradient(listOf(Color(0xFFFEDA75), Color(0xFFFA7E1E), Color(0xFFD62976), Color(0xFF962FBF), Color(0xFF4F5BD5))),
-        GrabblyIcons.BrandInstagram,
+        GrablyIcons.BrandInstagram,
     )
-    Platform.Facebook -> BrandStyle(solid(0xFF1877F2), GrabblyIcons.BrandFacebook)
-    Platform.X -> BrandStyle(solid(0xFF000000), GrabblyIcons.BrandX)
-    Platform.Pinterest -> BrandStyle(solid(0xFFE60023), GrabblyIcons.BrandPinterest)
-    Platform.Twitch -> BrandStyle(solid(0xFF9146FF), GrabblyIcons.BrandTwitch)
-    Platform.Tumblr -> BrandStyle(solid(0xFF36465D), GrabblyIcons.BrandTumblr)
+    Platform.Facebook -> BrandStyle(solid(0xFF1877F2), GrablyIcons.BrandFacebook)
+    Platform.X -> BrandStyle(solid(0xFF000000), GrablyIcons.BrandX)
+    Platform.Pinterest -> BrandStyle(solid(0xFFE60023), GrablyIcons.BrandPinterest)
+    Platform.Twitch -> BrandStyle(solid(0xFF9146FF), GrablyIcons.BrandTwitch)
+    Platform.Tumblr -> BrandStyle(solid(0xFF36465D), GrablyIcons.BrandTumblr)
 }
 
 /** A video thumbnail with a soft gradient behind it while it loads (or if there is none). */
@@ -111,7 +111,7 @@ fun Thumbnail(
         contentAlignment = Alignment.Center,
     ) {
         if (isAudio && url == null) {
-            Icon(GrabblyIcons.Music, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+            Icon(GrablyIcons.Music, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
         }
         if (url != null) {
             AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
@@ -125,7 +125,7 @@ fun Thumbnail(
                     .border(1.dp, Color.White.copy(alpha = 0.6f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(GrabblyIcons.Play, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                Icon(GrablyIcons.Play, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
             }
         }
         if (duration != null) {
@@ -147,7 +147,7 @@ fun Thumbnail(
 /** Thin progress bar; pass null for "still preparing". */
 @Composable
 fun ProgressLine(fraction: Float?, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
-    val track = MaterialTheme.grabbly.track
+    val track = MaterialTheme.grably.track
     if (fraction == null) {
         LinearProgressIndicator(
             modifier = modifier.fillMaxWidth().height(5.dp).clip(CircleShape),
@@ -181,7 +181,7 @@ fun SegmentedControl(options: List<String>, selected: Int, onSelect: (Int) -> Un
                     label,
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelLarge,
-                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.grabbly.muted,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.grably.muted,
                     modifier = Modifier
                         .weight(1f)
                         .clip(CircleShape)

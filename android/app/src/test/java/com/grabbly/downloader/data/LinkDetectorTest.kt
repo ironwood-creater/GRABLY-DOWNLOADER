@@ -49,7 +49,7 @@ class LinkDetectorTest {
     }
 
     @Test
-    fun sitesGrabblyDoesntSupportAreRefused() {
+    fun sitesGrablyDoesntSupportAreRefused() {
         for (host in listOf("youtube.com", "reddit.com", "vimeo.com", "soundcloud.com", "linkedin.com", "bilibili.com")) {
             assertEquals(host, LinkCheck.Unsupported(host), LinkDetector.check("https://$host/some/video"))
         }

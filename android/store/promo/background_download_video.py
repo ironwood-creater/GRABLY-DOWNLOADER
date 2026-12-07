@@ -4,7 +4,7 @@ Play's "Foreground service permissions" declaration (App content → Foreground 
 
     pip install pillow imageio-ffmpeg
     python android/store/promo/background_download_video.py \
-        android/store/promo/background-download-raw.mp4 public/download/grabbly-background-download.mp4
+        android/store/promo/background-download-raw.mp4 public/download/grably-background-download.mp4
 
 The recording comes from DemoVideoTest (.github/workflows/android-demo-video.yml). The caption
 times below match the recording committed next to this script; after recording again, check them
@@ -50,7 +50,7 @@ def wrap(draw, text, typeface, max_width):
 def caption_bar(text):
     bar = Image.new("RGB", (W, BAR), NAVY)
     draw = ImageDraw.Draw(bar)
-    draw.text((28, 22), "Grabbly · downloads in the background (FOREGROUND_SERVICE_DATA_SYNC)",
+    draw.text((28, 22), "Grably · downloads in the background (FOREGROUND_SERVICE_DATA_SYNC)",
               font=font("inter_medium", 18), fill=TEAL)
     body = font("inter_semibold", 30)
     y = 62

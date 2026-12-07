@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** Small app preferences. */
 class Settings(context: Context) {
+    // Named when the app was "Grabbly"; keeping the name keeps everyone's settings after an update
     private val prefs = context.getSharedPreferences("grabbly", Context.MODE_PRIVATE)
 
     var onboardingDone: Boolean

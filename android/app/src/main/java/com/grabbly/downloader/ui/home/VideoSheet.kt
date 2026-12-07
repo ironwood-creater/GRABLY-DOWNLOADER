@@ -43,8 +43,8 @@ import com.grabbly.downloader.data.VideoInfo
 import com.grabbly.downloader.ui.components.CaptionActions
 import com.grabbly.downloader.ui.components.PlatformBadge
 import com.grabbly.downloader.ui.components.Thumbnail
-import com.grabbly.downloader.ui.icons.GrabblyIcons
-import com.grabbly.downloader.ui.theme.grabbly
+import com.grabbly.downloader.ui.icons.GrablyIcons
+import com.grabbly.downloader.ui.theme.grably
 import com.grabbly.downloader.util.Format
 import kotlinx.coroutines.launch
 
@@ -82,7 +82,7 @@ fun VideoSheet(video: VideoInfo, onDismiss: () -> Unit, onDownload: (DownloadOpt
                             PlatformBadge(platform, size = 20.dp)
                             Spacer(Modifier.width(6.dp))
                         }
-                        Text(video.platformName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.grabbly.muted)
+                        Text(video.platformName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.grably.muted)
                     }
                     Spacer(Modifier.height(6.dp))
                     Text(
@@ -97,7 +97,7 @@ fun VideoSheet(video: VideoInfo, onDismiss: () -> Unit, onDownload: (DownloadOpt
                         Text(
                             it,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.grabbly.muted,
+                            color = MaterialTheme.grably.muted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -155,17 +155,17 @@ private fun OptionRow(option: DownloadOption, recommended: Boolean, onClick: () 
                 Modifier
                     .size(36.dp)
                     .clip(RoundedCornerShape(11.dp))
-                    .background(if (recommended) Color.Black.copy(alpha = 0.12f) else MaterialTheme.grabbly.accentSoft),
+                    .background(if (recommended) Color.Black.copy(alpha = 0.12f) else MaterialTheme.grably.accentSoft),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     when {
-                        option.isAudio -> GrabblyIcons.Music
-                        option.isPhoto -> GrabblyIcons.Image
-                        else -> GrabblyIcons.Play
+                        option.isAudio -> GrablyIcons.Music
+                        option.isPhoto -> GrablyIcons.Image
+                        else -> GrablyIcons.Play
                     },
                     contentDescription = null,
-                    tint = if (recommended) MaterialTheme.colorScheme.onPrimary else MaterialTheme.grabbly.onAccentSoft,
+                    tint = if (recommended) MaterialTheme.colorScheme.onPrimary else MaterialTheme.grably.onAccentSoft,
                     modifier = Modifier.size(18.dp),
                 )
             }
@@ -183,10 +183,10 @@ private fun OptionRow(option: DownloadOption, recommended: Boolean, onClick: () 
                 Text(
                     detail,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (recommended) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f) else MaterialTheme.grabbly.muted,
+                    color = if (recommended) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.75f) else MaterialTheme.grably.muted,
                 )
             }
-            Icon(GrabblyIcons.Download, contentDescription = null, modifier = Modifier.size(20.dp))
+            Icon(GrablyIcons.Download, contentDescription = null, modifier = Modifier.size(20.dp))
         }
     }
 }

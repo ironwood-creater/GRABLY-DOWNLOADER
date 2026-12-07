@@ -3,7 +3,7 @@ package com.grabbly.downloader.data
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Response of POST /api/info on the Grabbly server. */
+/** Response of POST /api/info on the Grably server. */
 @Serializable
 data class VideoInfo(
     val platform: String,
@@ -13,7 +13,7 @@ data class VideoInfo(
     val title: String,
     val uploader: String? = null,
     val duration: Int? = null,
-    /** Absolute thumbnail URL (made absolute by [GrabblyApi]) */
+    /** Absolute thumbnail URL (made absolute by [GrablyApi]) */
     val thumbnail: String? = null,
     /** Choices for the first video or photo of the post */
     val options: List<DownloadOption> = emptyList(),

@@ -57,12 +57,12 @@ private object Routes {
  * The whole app: welcome screen (first run only), Home, Downloads, the private folder, Settings,
  * "Paste several links" and the player.
  *
- * [sharedText] is a link shared to Grabbly from another app; [openDownloads] is set when a download
+ * [sharedText] is a link shared to Grably from another app; [openDownloads] is set when a download
  * notification was tapped, [openPlayer] when a "Saved" notification was. Each is cleared through its
  * callback once handled.
  */
 @Composable
-fun GrabblyAppContent(
+fun GrablyAppContent(
     container: AppContainer,
     sharedText: String?,
     onSharedTextHandled: () -> Unit,
@@ -126,7 +126,7 @@ fun GrabblyAppContent(
         }
     }
 
-    // Private files: lock again when Grabbly goes to the background, and keep them out of
+    // Private files: lock again when Grably goes to the background, and keep them out of
     // screenshots and the recent-apps preview
     val entry by navController.currentBackStackEntryAsState()
     val showingPrivate = entry?.destination?.route == Routes.PRIVATE ||

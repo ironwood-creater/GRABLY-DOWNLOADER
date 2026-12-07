@@ -44,7 +44,7 @@ data class DownloadEntity(
     /** The post's text, for "Copy caption" */
     val caption: String? = null,
     @ColumnInfo(defaultValue = "0") val isPhoto: Boolean = false,
-    /** In the private folder: kept inside Grabbly, not in the gallery */
+    /** In the private folder: kept inside Grably, not in the gallery */
     @ColumnInfo(defaultValue = "0") val isPrivate: Boolean = false,
 ) {
     val isActive: Boolean get() = status == DownloadStatus.QUEUED || status == DownloadStatus.RUNNING
@@ -115,6 +115,7 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** The file keeps its first name (from when the app was "Grabbly") so updates keep everyone's list. */
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, "grabbly.db")
                 .addMigrations(MIGRATION_1_2)

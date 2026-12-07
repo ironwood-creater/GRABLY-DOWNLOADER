@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.grabbly.downloader.AppContainer
 import com.grabbly.downloader.data.ApiException
 import com.grabbly.downloader.data.DownloadOption
-import com.grabbly.downloader.data.GrabblyApi
+import com.grabbly.downloader.data.GrablyApi
 import com.grabbly.downloader.data.LinkCheck
 import com.grabbly.downloader.data.LinkDetector
 import com.grabbly.downloader.data.MediaItem
@@ -29,7 +29,7 @@ import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val input: String = "",
-    /** The platform of the link in the field, when it's one Grabbly supports */
+    /** The platform of the link in the field, when it's one Grably supports */
     val detected: Platform? = null,
     val message: String? = null,
     val isError: Boolean = false,
@@ -112,7 +112,7 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
         lookup(copied = true)
     }
 
-    /** A link shared to Grabbly from another app's Share menu. */
+    /** A link shared to Grably from another app's Share menu. */
     fun onShared(text: String) {
         lookupJob?.cancel()
         _state.update { it.copy(video = null, loading = false) }
@@ -136,7 +136,7 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
             LinkCheck.Empty -> return fail("Paste a video link first.")
             LinkCheck.Invalid -> return fail("That doesn't look like a link. Copy the video's link and paste it here.")
             is LinkCheck.Unsupported -> return fail(
-                "Grabbly doesn't support ${check.host} yet. It works with ${Platform.allNames}.",
+                "Grably doesn't support ${check.host} yet. It works with ${Platform.allNames}.",
             )
             is LinkCheck.Supported -> check.url
         }
@@ -156,7 +156,7 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
                     }
                 }
             } catch (e: ApiException) {
-                fail(e.message ?: GrabblyApi.GENERIC_ERROR)
+                fail(e.message ?: GrablyApi.GENERIC_ERROR)
             }
         }
     }

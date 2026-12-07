@@ -1,6 +1,6 @@
-"""Checks a live Grabbly site: pages, the API, and real lookups and downloads on each platform.
+"""Checks a live Grably site: pages, the API, and real lookups and downloads on each platform.
 
-    python .github/scripts/live_check.py https://grabbly-downloader-server.vercel.app
+    python .github/scripts/live_check.py https://grably-downloader-server.vercel.app
 
 Prints one line per check and never downloads more than it needs to report on.
 """
@@ -12,8 +12,10 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://grabbly-downloader-server.vercel.app").rstrip("/")
-UA = {"User-Agent": "Grabbly-live-check/1.0"}
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://grably-downloader-server.vercel.app").rstrip("/")
+UA = {"User-Agent": "Grably-live-check/1.0"}
+# The address from when the app was called Grabbly. App version 1.3.0 still calls its API.
+OLD_BASE = "https://grabbly-downloader-server.vercel.app"
 
 # Public videos that yt-dlp itself uses in its tests
 SAMPLES = {
@@ -80,6 +82,8 @@ def main():
     line(status == 200, f"privacy page {status}")
     status, _, body, _, t = request("GET", "/api/health")
     line(status == 200, f"health {status} {body.decode(errors='replace')} in {t:.1f}s")
+    if BASE == "https://grably-downloader-server.vercel.app":
+        check_old_address()
 
     # Files in public/download are served whole: test builds of the Android app as an Android
     # package, demo videos as MP4
@@ -119,6 +123,22 @@ def main():
             break  # one working link per platform is enough
 
     check_photos()
+
+
+def check_old_address():
+    """The old address serves the API in place (for app 1.3.0) and sends everything else here."""
+    status, _, body, _, _ = request("GET", OLD_BASE + "/api/health")
+    line(status == 200 and b'"ok"' in body, f"old address API health {status} (app 1.3.0 still uses it)")
+    for path in ("/", "/privacy", "/download/grabbly-background-download.mp4"):
+        req = urllib.request.Request(OLD_BASE + path, method="HEAD", headers=UA)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                final, status = r.url, r.status
+        except urllib.error.HTTPError as e:
+            final, status = e.url, e.code
+        except Exception as e:
+            final, status = str(e), 0
+        line(status == 200 and final.startswith(BASE), f"old address {path} -> {final} {status}")
 
 
 def check_photos():

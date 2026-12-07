@@ -1,4 +1,4 @@
-"""A stand-in Grabbly server for the Android app's on-device tests and store screenshots in CI.
+"""A stand-in Grably server for the Android app's on-device tests and store screenshots in CI.
 
 Answers /api/info with sample videos (and a post with a video and two photos), /api/download with a
 few hundred KB of bytes (or a real JPG for photos), and /thumbs/<name>.jpg with the illustrated
@@ -33,8 +33,8 @@ def opt(id_, kind, fmt, quality, size):
 
 # Picked by a part of the link (keep them distinct: none may contain another); the first is the fallback
 VIDEOS = {
-    "@grabbly/video/1234567890": video("tiktok", "TikTok", "https://www.tiktok.com/@grabbly/video/1234567890", "Grabbly test clip",
-                        "grabbly", 12, None, [opt("v720", "video", "MP4", "720p", SIZE),
+    "@grably/video/1234567890": video("tiktok", "TikTok", "https://www.tiktok.com/@grably/video/1234567890", "Grably test clip",
+                        "grably", 12, None, [opt("v720", "video", "MP4", "720p", SIZE),
                                              opt("audio", "audio", "MP3", "Audio only", 40_000)]),
     "ava.travels": video("tiktok", "TikTok", "https://www.tiktok.com/@ava.travels/video/7301234567890",
                          "Golden hour drive along the coast", "@ava.travels", 38, "sunset",
@@ -133,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
             200,
             os.urandom(SIZE),
             "video/mp4",
-            {"Content-Disposition": "attachment; filename=\"Grabbly test clip.mp4\"; filename*=utf-8''Grabbly%20test%20clip.mp4"},
+            {"Content-Disposition": "attachment; filename=\"Grably test clip.mp4\"; filename*=utf-8''Grably%20test%20clip.mp4"},
         )
 
 

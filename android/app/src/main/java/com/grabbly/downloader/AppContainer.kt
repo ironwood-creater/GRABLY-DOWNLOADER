@@ -2,7 +2,7 @@ package com.grabbly.downloader
 
 import android.content.Context
 import com.grabbly.downloader.data.DownloadRepository
-import com.grabbly.downloader.data.GrabblyApi
+import com.grabbly.downloader.data.GrablyApi
 import com.grabbly.downloader.data.db.AppDatabase
 import com.grabbly.downloader.util.Settings
 import okhttp3.OkHttpClient
@@ -17,13 +17,13 @@ class AppContainer(context: Context) {
         .addInterceptor { chain ->
             chain.proceed(
                 chain.request().newBuilder()
-                    .header("User-Agent", "Grabbly-Android/${BuildConfig.VERSION_NAME}")
+                    .header("User-Agent", "Grably-Android/${BuildConfig.VERSION_NAME}")
                     .build(),
             )
         }
         .build()
 
-    val api = GrabblyApi(BuildConfig.API_BASE_URL, httpClient)
+    val api = GrablyApi(BuildConfig.API_BASE_URL, httpClient)
     val database: AppDatabase = AppDatabase.create(context)
     val downloads = DownloadRepository(context.applicationContext, database.downloadDao())
     val settings = Settings(context)

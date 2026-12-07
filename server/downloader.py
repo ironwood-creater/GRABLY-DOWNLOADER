@@ -26,12 +26,14 @@ import httpx
 import yt_dlp
 from yt_dlp.utils import DownloadError
 
+from .config import setting
+
 try:  # used to ask X for the photos in a post; yt-dlp keeps it outside its public utils
     from yt_dlp.jsinterp import js_number_to_string
 except ImportError:  # pragma: no cover - only if yt-dlp moves it
     js_number_to_string = None
 
-log = logging.getLogger("grabbly.downloader")
+log = logging.getLogger("grably.downloader")
 
 
 # --------------------------------------------------------------------------
@@ -42,18 +44,18 @@ class Settings:
     max_duration: int = 3 * 60 * 60          # seconds
     max_bytes: int = 500 * 1024 * 1024       # largest file we'll serve
     allow_audio: bool = True                 # offer an "MP3 · Audio only" option
-    tmp_root: Path = Path(tempfile.gettempdir()) / "grabbly"
+    tmp_root: Path = Path(tempfile.gettempdir()) / "grably"
     socket_timeout: int = 20
 
     @classmethod
     def from_env(cls) -> "Settings":
         s = cls()
-        s.max_duration = int(os.environ.get("GRABBLY_MAX_DURATION", s.max_duration))
+        s.max_duration = int(setting("MAX_DURATION", str(s.max_duration)))
         # Vercel Functions have about 500 MB of temporary disk, and merging needs room for both parts
         default_mb = 200 if os.environ.get("VERCEL") == "1" else 500
-        s.max_bytes = int(os.environ.get("GRABBLY_MAX_MB", default_mb)) * 1024 * 1024
-        s.allow_audio = os.environ.get("GRABBLY_AUDIO", "1").lower() in ("1", "true", "yes")
-        s.tmp_root = Path(os.environ.get("GRABBLY_TMP", s.tmp_root))
+        s.max_bytes = int(setting("MAX_MB", str(default_mb))) * 1024 * 1024
+        s.allow_audio = setting("AUDIO", "1").lower() in ("1", "true", "yes")
+        s.tmp_root = Path(setting("TMP") or s.tmp_root)
         return s
 
 
@@ -76,7 +78,7 @@ def find_ffmpeg() -> Optional[str]:
         return None
     if not os.access(exe, os.X_OK):
         # Some hosts unpack the bundle without the executable bit: use a copy in /tmp
-        copy = Path(tempfile.gettempdir()) / "grabbly-ffmpeg"
+        copy = Path(tempfile.gettempdir()) / "grably-ffmpeg"
         if not copy.exists():
             shutil.copyfile(exe, copy)
         copy.chmod(0o755)
@@ -88,7 +90,7 @@ FFMPEG = find_ffmpeg()
 if FFMPEG is None:
     log.warning("ffmpeg not found: only single-file formats are offered and MP3 downloads are off")
 
-USER_AGENT = "Mozilla/5.0 (compatible; GrabblyBot/1.0)"
+USER_AGENT = "Mozilla/5.0 (compatible; GrablyBot/1.0)"
 MAX_REDIRECTS = 5
 OPTION_RE = re.compile(r"best|audio|photo|v\d{3,4}")
 
@@ -104,7 +106,7 @@ CAPTION_LIMIT = 2200  # Instagram's own caption limit
 # --------------------------------------------------------------------------
 # Errors shown to the user
 # --------------------------------------------------------------------------
-class GrabblyError(Exception):
+class GrablyError(Exception):
     status = 400
 
     def __init__(self, message: str, status: Optional[int] = None):
@@ -114,19 +116,19 @@ class GrabblyError(Exception):
             self.status = status
 
 
-class InvalidLink(GrabblyError):
+class InvalidLink(GrablyError):
     status = 400
 
 
-class UnsupportedSite(GrabblyError):
+class UnsupportedSite(GrablyError):
     status = 400
 
 
-class VideoUnavailable(GrabblyError):
+class VideoUnavailable(GrablyError):
     status = 422
 
 
-class TooLarge(GrabblyError):
+class TooLarge(GrablyError):
     status = 413
 
 
@@ -208,7 +210,7 @@ def check_url(url: str) -> tuple[str, Platform]:
     platform = platform_for_host(host) if host else None
     if platform is None:
         raise UnsupportedSite(
-            f"Grabbly doesn't support {host or 'that site'} yet. It works with {SUPPORTED_NAMES}."
+            f"Grably doesn't support {host or 'that site'} yet. It works with {SUPPORTED_NAMES}."
         )
     clean = urlunsplit(("https", host, parts.path or "/", parts.query, ""))
     return clean, platform
@@ -302,9 +304,9 @@ def _ydl_opts(platform: Optional[Platform], **extra) -> dict:
 _FRIENDLY = (
     (("private",), "This video is private, so it can't be downloaded."),
     (("suspended",), "This account has been suspended, so its videos can't be downloaded."),
-    (("broadcasts/", "live event", "is live"), "Grabbly can't download live streams. Try again once it has ended and been saved."),
-    (("login", "log in", "sign in", "cookies", "authenticat"), "This video needs a login to view, so Grabbly can't download it."),
-    (("unsupported url",), "Grabbly can't download from that page. Paste a link to a single video."),
+    (("broadcasts/", "live event", "is live"), "Grably can't download live streams. Try again once it has ended and been saved."),
+    (("login", "log in", "sign in", "cookies", "authenticat"), "This video needs a login to view, so Grably can't download it."),
+    (("unsupported url",), "Grably can't download from that page. Paste a link to a single video."),
     (("no video", "no media", "no formats", "requested format is not available"), "There's no downloadable video in that post."),
     (("429", "rate-limit", "rate limit", "too many requests"), "That site is limiting requests right now. Try again in a minute."),
     (("not available", "unavailable", "404", "removed", "deleted", "does not exist"), "This video isn't available. It may have been removed."),
@@ -391,7 +393,7 @@ def _media_options(info: dict) -> tuple[list[dict], bool]:
         raise VideoUnavailable("There's no downloadable video in that post.")
     duration = info.get("duration")
     if duration and duration > settings.max_duration:
-        raise TooLarge(f"This video is too long. Grabbly downloads videos up to {settings.max_duration // 60} minutes.")
+        raise TooLarge(f"This video is too long. Grably downloads videos up to {settings.max_duration // 60} minutes.")
 
     best_audio = max(
         (f for f in formats if _has_audio(f) and not _has_video(f)),
@@ -507,11 +509,11 @@ def summarize_items(info: dict, platform: Platform, url: str, extra_photos: tupl
     is_list = info.get("_type") in ("playlist", "multi_video")
     entries = [e for e in (info.get("entries") or []) if e] if is_list else [info]
     items: list[dict] = []
-    first_error: Optional[GrabblyError] = None
+    first_error: Optional[GrablyError] = None
     for position, entry in enumerate(entries, 1):
         try:
             item = _summarize_item(entry, platform, _int(entry.get("playlist_index")) or position)
-        except GrabblyError as e:  # e.g. one video in the post is too long: offer the others
+        except GrablyError as e:  # e.g. one video in the post is too long: offer the others
             first_error = first_error or e
             continue
         if item:
@@ -783,7 +785,7 @@ def download(
                 found = _single_entry(ydl.extract_info(url, download=False))
                 duration = found.get("duration")
                 if duration and duration > settings.max_duration:
-                    raise TooLarge(f"This video is too long. Grabbly downloads videos up to {settings.max_duration // 60} minutes.")
+                    raise TooLarge(f"This video is too long. Grably downloads videos up to {settings.max_duration // 60} minutes.")
                 return ydl.process_ie_result(found, download=True)
 
         def empty_tmp() -> None:
@@ -798,10 +800,10 @@ def download(
         files = [p for p in tmp.iterdir() if p.is_file() and not p.name.endswith((".part", ".ytdl", ".temp"))]
         if not files:
             # yt-dlp skips files over max_filesize without raising
-            raise TooLarge(f"This video is too large. Grabbly downloads files up to {settings.max_bytes // (1024 * 1024)} MB.")
+            raise TooLarge(f"This video is too large. Grably downloads files up to {settings.max_bytes // (1024 * 1024)} MB.")
         path = max(files, key=lambda p: p.stat().st_size)
         if path.stat().st_size > settings.max_bytes:
-            raise TooLarge(f"This video is too large. Grabbly downloads files up to {settings.max_bytes // (1024 * 1024)} MB.")
+            raise TooLarge(f"This video is too large. Grably downloads files up to {settings.max_bytes // (1024 * 1024)} MB.")
 
         ext = path.suffix.lower()
         name = f"{platform.name} video"

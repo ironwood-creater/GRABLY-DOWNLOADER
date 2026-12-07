@@ -32,7 +32,7 @@ import org.junit.runner.RunWith
  * the user starts a download, leaves the app, and the download keeps going with a progress
  * notification until the file is saved.
  *
- * Saves /data/local/tmp/grabbly-demo/background-download.mp4 on the device; CI pulls it out
+ * Saves /data/local/tmp/grably-demo/background-download.mp4 on the device; CI pulls it out
  * (see .github/workflows/android-demo-video.yml). Needs the stand-in server, whose
  * "sunny.trails" sample downloads slowly enough to watch.
  */
@@ -147,7 +147,7 @@ class DemoVideoTest {
     }
 
     private companion object {
-        const val DIR = "/data/local/tmp/grabbly-demo"
+        const val DIR = "/data/local/tmp/grably-demo"
         const val FILE = "background-download.mp4"
         const val LINK = "https://www.tiktok.com/@sunny.trails/video/7312345678901"
         const val TITLE = "Sunset road trip along the coast"

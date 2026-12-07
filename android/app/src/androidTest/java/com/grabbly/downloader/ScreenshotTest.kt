@@ -37,7 +37,7 @@ import java.net.URL
 
 /**
  * Takes the Google Play screenshots from the real app: a clean status bar, sample downloads,
- * light and dark mode. Saves PNGs to /data/local/tmp/grabbly-shots on the device; CI pulls them
+ * light and dark mode. Saves PNGs to /data/local/tmp/grably-shots on the device; CI pulls them
  * into android/store/screenshots/raw (see .github/workflows/android-screenshots.yml).
  *
  * Needs the stand-in server (android/ci/fake_server.py) for the sample videos and thumbnails.
@@ -159,7 +159,7 @@ class ScreenshotTest {
             compose.waitUntilExactlyOneExists(hasText("Street food tour: 10 dishes under \$5"), 10_000)
             capture("06-downloads")
 
-            // 7. A saved photo in Grabbly's viewer
+            // 7. A saved photo in Grably's viewer
             compose.onNode(hasScrollAction()).performScrollToNode(hasText(PHOTO_TITLE))
             compose.onNodeWithText(PHOTO_TITLE).performClick()
             compose.waitUntilExactlyOneExists(hasContentDescription("Photo"), 10_000)
@@ -289,7 +289,7 @@ class ScreenshotTest {
     }
 
     private companion object {
-        const val DIR = "/data/local/tmp/grabbly-shots"
+        const val DIR = "/data/local/tmp/grably-shots"
         const val PHOTO_TITLE = "Sunset over the bay"
     }
 }

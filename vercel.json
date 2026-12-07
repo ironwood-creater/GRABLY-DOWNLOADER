@@ -3,14 +3,24 @@
   "cleanUrls": true,
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/download/grabbly-background-download.mp4",
+      "destination": "https://grably-downloader-server.vercel.app/download/grably-background-download.mp4",
+      "permanent": true
+    },
+    {
+      "source": "/download/Grabbly-1.3.0.apk",
+      "destination": "https://grably-downloader-server.vercel.app/download/Grably-1.3.1.apk",
+      "permanent": false
+    },
+    {
+      "source": "/((?!api/).*)",
       "has": [
         {
           "type": "host",
-          "value": "grably-downloader-server.vercel.app"
+          "value": "grabbly-downloader-server.vercel.app"
         }
       ],
-      "destination": "https://grabbly-downloader-server.vercel.app/:path*",
+      "destination": "https://grably-downloader-server.vercel.app/$1",
       "permanent": true
     }
   ],

@@ -7,13 +7,13 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.grabbly.downloader.ui.GrabblyAppContent
-import com.grabbly.downloader.ui.theme.GrabblyTheme
+import com.grabbly.downloader.ui.GrablyAppContent
+import com.grabbly.downloader.ui.theme.GrablyTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
 
-    /** A link shared to Grabbly from another app (Share → Grabbly) */
+    /** A link shared to Grably from another app (Share → Grably) */
     private val sharedText = MutableStateFlow<String?>(null)
 
     /** Set when a download notification is tapped */
@@ -32,8 +32,8 @@ class MainActivity : ComponentActivity() {
             val shared by sharedText.collectAsStateWithLifecycle()
             val showDownloads by openDownloads.collectAsStateWithLifecycle()
             val playId by openPlayer.collectAsStateWithLifecycle()
-            GrabblyTheme {
-                GrabblyAppContent(
+            GrablyTheme {
+                GrablyAppContent(
                     container = appContainer,
                     sharedText = shared,
                     onSharedTextHandled = { sharedText.value = null },

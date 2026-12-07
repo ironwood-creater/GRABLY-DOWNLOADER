@@ -49,8 +49,8 @@ import com.grabbly.downloader.data.VideoInfo
 import com.grabbly.downloader.ui.components.CaptionActions
 import com.grabbly.downloader.ui.components.PlatformBadge
 import com.grabbly.downloader.ui.components.Thumbnail
-import com.grabbly.downloader.ui.icons.GrabblyIcons
-import com.grabbly.downloader.ui.theme.grabbly
+import com.grabbly.downloader.ui.icons.GrablyIcons
+import com.grabbly.downloader.ui.theme.grably
 import com.grabbly.downloader.util.Format
 import com.grabbly.downloader.util.QualityPreference
 import kotlinx.coroutines.launch
@@ -95,7 +95,7 @@ fun PostSheet(
                     PlatformBadge(platform, size = 20.dp)
                     Spacer(Modifier.width(6.dp))
                 }
-                Text(video.platformName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.grabbly.muted)
+                Text(video.platformName, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.grably.muted)
             }
             Spacer(Modifier.height(6.dp))
             Text(
@@ -108,7 +108,7 @@ fun PostSheet(
             Text(
                 "This post has ${describeItems(video.items)}.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.grabbly.muted,
+                color = MaterialTheme.grably.muted,
             )
             if (!video.caption.isNullOrBlank()) {
                 Spacer(Modifier.height(12.dp))
@@ -153,7 +153,7 @@ fun PostSheet(
                         else -> "${quality.label} or the closest, as set in Settings."
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.grabbly.muted,
+                    color = MaterialTheme.grably.muted,
                 )
             }
             Spacer(Modifier.height(16.dp))
@@ -173,7 +173,7 @@ fun PostSheet(
                     .fillMaxWidth()
                     .height(52.dp),
             ) {
-                Icon(GrabblyIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(GrablyIcons.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(if (picked.isEmpty()) "Choose at least one" else "Download ${picked.size}")
             }
@@ -210,7 +210,7 @@ private fun ItemTile(item: MediaItem, number: Int, selected: Boolean, onToggle: 
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                if (item.isPhoto) GrabblyIcons.Image else GrabblyIcons.Play,
+                if (item.isPhoto) GrablyIcons.Image else GrablyIcons.Play,
                 contentDescription = null,
                 tint = Color.White,
                 modifier = Modifier.size(13.dp),
@@ -227,7 +227,7 @@ private fun ItemTile(item: MediaItem, number: Int, selected: Boolean, onToggle: 
             contentAlignment = Alignment.Center,
         ) {
             if (selected) {
-                Icon(GrabblyIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
+                Icon(GrablyIcons.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(14.dp))
             }
         }
     }

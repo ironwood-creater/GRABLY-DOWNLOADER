@@ -9,10 +9,10 @@
     <!-- Downloads keep running in the background with a notification -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
-    <!-- Unlock the private folder with the phone's fingerprint, face or PIN (Grabbly never sees them) -->
+    <!-- Unlock the private folder with the phone's fingerprint, face or PIN (Grably never sees them) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
-    <!-- Apps Grabbly can open from the home screen so you can copy a link -->
+    <!-- Apps Grably can open from the home screen so you can copy a link -->
     <queries>
         <package android:name="com.zhiliaoapp.musically" />
         <package android:name="com.ss.android.ugc.trill" />
@@ -25,14 +25,14 @@
     </queries>
 
     <application
-        android:name=".GrabblyApp"
+        android:name=".GrablyApp"
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Grabbly">
+        android:theme="@style/Theme.Grably">
 
         <activity
             android:name=".MainActivity"
@@ -43,7 +43,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- "Share → Grabbly" from TikTok, Instagram and the other supported apps -->
+            <!-- "Share → Grably" from TikTok, Instagram and the other supported apps -->
             <intent-filter android:label="@string/share_label">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

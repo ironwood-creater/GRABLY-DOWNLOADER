@@ -87,7 +87,7 @@ class DownloadRepository(private val context: Context, private val dao: Download
     }
 
     /**
-     * Moves a saved file out of the gallery into Grabbly's private folder, where only Grabbly can
+     * Moves a saved file out of the gallery into Grably's private folder, where only Grably can
      * open it. Returns false if it couldn't (for example, the file was deleted in the Gallery app).
      */
     suspend fun moveToPrivate(item: DownloadEntity): Boolean = withContext(Dispatchers.IO) {

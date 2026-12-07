@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.grabbly.downloader.AppContainer
 import com.grabbly.downloader.data.ApiException
 import com.grabbly.downloader.data.FoundLinks
-import com.grabbly.downloader.data.GrabblyApi
+import com.grabbly.downloader.data.GrablyApi
 import com.grabbly.downloader.data.LinkDetector
 import com.grabbly.downloader.data.Platform
 import com.grabbly.downloader.data.VideoInfo
@@ -84,7 +84,7 @@ class BatchViewModel(container: AppContainer) : ViewModel() {
                         setRow(index, BatchStatus.Added, if (picks.size > 1) "${picks.size} files: ${video.title}" else video.title)
                     }
                 } catch (e: ApiException) {
-                    setRow(index, BatchStatus.Failed, e.message ?: GrabblyApi.GENERIC_ERROR)
+                    setRow(index, BatchStatus.Failed, e.message ?: GrablyApi.GENERIC_ERROR)
                 }
             }
             _state.update { it.copy(running = false) }

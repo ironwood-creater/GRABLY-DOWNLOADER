@@ -63,7 +63,7 @@ import coil3.compose.AsyncImage
 import com.grabbly.downloader.data.DownloadRepository
 import com.grabbly.downloader.data.db.DownloadEntity
 import com.grabbly.downloader.ui.components.Thumbnail
-import com.grabbly.downloader.ui.icons.GrabblyIcons
+import com.grabbly.downloader.ui.icons.GrablyIcons
 import com.grabbly.downloader.ui.theme.Brand
 import com.grabbly.downloader.util.Format
 import com.grabbly.downloader.util.SystemActions
@@ -76,7 +76,7 @@ import kotlinx.coroutines.withContext
 private class Loaded(val item: DownloadEntity?)
 
 /**
- * Grabbly's own player: plays saved videos and sound, and shows saved photos (pinch to zoom).
+ * Grably's own player: plays saved videos and sound, and shows saved photos (pinch to zoom).
  * A private file only opens when [unlocked] (that is, from the unlocked private folder).
  */
 @Composable
@@ -134,7 +134,7 @@ fun PlayerScreen(downloadId: Long, unlocked: Boolean, repository: DownloadReposi
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(GrabblyIcons.ChevronLeft, contentDescription = "Back", tint = Color.White)
+                    Icon(GrablyIcons.ChevronLeft, contentDescription = "Back", tint = Color.White)
                 }
                 Text(
                     item?.title.orEmpty(),
@@ -146,7 +146,7 @@ fun PlayerScreen(downloadId: Long, unlocked: Boolean, repository: DownloadReposi
                 )
                 if (item != null && !item.isPrivate && exists == true) {
                     IconButton(onClick = { SystemActions.share(context, item) }) {
-                        Icon(GrabblyIcons.Share, contentDescription = "Share", tint = Color.White, modifier = Modifier.size(20.dp))
+                        Icon(GrablyIcons.Share, contentDescription = "Share", tint = Color.White, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -355,7 +355,7 @@ private fun MediaPlayback(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        "Grabbly can't play this file.",
+                        "Grably can't play this file.",
                         color = Color.White,
                         style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center,
@@ -417,7 +417,7 @@ private fun MediaPlayback(
                             .clip(RoundedCornerShape(14.dp)),
                     ) {
                         Icon(
-                            if (playing) GrabblyIcons.Pause else GrabblyIcons.Play,
+                            if (playing) GrablyIcons.Pause else GrablyIcons.Play,
                             contentDescription = if (playing) "Pause" else "Play",
                             modifier = Modifier.size(20.dp),
                         )

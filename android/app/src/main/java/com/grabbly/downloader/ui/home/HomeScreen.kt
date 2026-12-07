@@ -74,11 +74,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabbly.downloader.data.Platform
 import com.grabbly.downloader.data.db.DownloadEntity
-import com.grabbly.downloader.ui.components.GrabblyMark
+import com.grabbly.downloader.ui.components.GrablyMark
 import com.grabbly.downloader.ui.components.PlatformBadge
 import com.grabbly.downloader.ui.components.Thumbnail
-import com.grabbly.downloader.ui.icons.GrabblyIcons
-import com.grabbly.downloader.ui.theme.grabbly
+import com.grabbly.downloader.ui.icons.GrablyIcons
+import com.grabbly.downloader.ui.theme.grably
 import com.grabbly.downloader.util.Format
 import com.grabbly.downloader.util.SystemActions
 import kotlinx.coroutines.flow.filter
@@ -124,7 +124,7 @@ fun HomeScreen(
         }
     }
 
-    // Pick up a link the user just copied in TikTok, Instagram… when they come back to Grabbly.
+    // Pick up a link the user just copied in TikTok, Instagram… when they come back to Grably.
     // Android only lets apps read the clipboard while they're in front, so check when the window gets focus.
     val windowInfo = LocalWindowInfo.current
     LaunchedEffect(windowInfo, viewModel) {
@@ -162,7 +162,7 @@ fun HomeScreen(
             Text(
                 "Paste a link from TikTok, Instagram, Facebook, X, Pinterest, Twitch or Tumblr.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.grabbly.muted,
+                color = MaterialTheme.grably.muted,
             )
             Spacer(Modifier.height(20.dp))
             LinkField(
@@ -180,7 +180,7 @@ fun HomeScreen(
             StatusLine(state)
             Spacer(Modifier.height(4.dp))
             TextButton(onClick = onOpenBatch) {
-                Icon(GrabblyIcons.Batch, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(GrablyIcons.Batch, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Paste several links")
             }
@@ -239,16 +239,16 @@ private fun Header(activeCount: Int, onOpenDownloads: () -> Unit, onOpenSettings
             .padding(top = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        GrabblyMark(size = 38.dp)
+        GrablyMark(size = 38.dp)
         Spacer(Modifier.width(10.dp))
         Text(
-            "Grabbly",
+            "Grably",
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.weight(1f),
         )
         IconButton(onClick = onOpenSettings) {
-            Icon(GrabblyIcons.Settings, contentDescription = "Settings", tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(22.dp))
+            Icon(GrablyIcons.Settings, contentDescription = "Settings", tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.width(4.dp))
         FilledTonalIconButton(
@@ -268,7 +268,7 @@ private fun Header(activeCount: Int, onOpenDownloads: () -> Unit, onOpenSettings
                     }
                 },
             ) {
-                Icon(GrabblyIcons.Download, contentDescription = "Downloads", modifier = Modifier.size(22.dp))
+                Icon(GrablyIcons.Download, contentDescription = "Downloads", modifier = Modifier.size(22.dp))
             }
         }
     }
@@ -296,7 +296,7 @@ private fun LinkField(
             Modifier.padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(GrabblyIcons.Link, contentDescription = null, tint = MaterialTheme.grabbly.muted, modifier = Modifier.size(20.dp))
+            Icon(GrablyIcons.Link, contentDescription = null, tint = MaterialTheme.grably.muted, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(10.dp))
             BasicTextField(
                 value = value,
@@ -313,7 +313,7 @@ private fun LinkField(
                             Text(
                                 "Paste video link",
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.grabbly.muted,
+                                color = MaterialTheme.grably.muted,
                                 maxLines = 1,
                             )
                         }
@@ -323,13 +323,13 @@ private fun LinkField(
             )
             if (value.isEmpty()) {
                 TextButton(onClick = onPaste, enabled = !loading) {
-                    Icon(GrabblyIcons.Clipboard, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(GrablyIcons.Clipboard, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Paste")
                 }
             } else {
                 IconButton(onClick = onClear) {
-                    Icon(GrabblyIcons.Close, contentDescription = "Clear", tint = MaterialTheme.grabbly.muted, modifier = Modifier.size(18.dp))
+                    Icon(GrablyIcons.Close, contentDescription = "Clear", tint = MaterialTheme.grably.muted, modifier = Modifier.size(18.dp))
                 }
             }
             FilledIconButton(
@@ -352,7 +352,7 @@ private fun LinkField(
                             color = MaterialTheme.colorScheme.onPrimary,
                         )
                     } else {
-                        Icon(GrabblyIcons.Download, contentDescription = "Find video", modifier = Modifier.size(22.dp))
+                        Icon(GrablyIcons.Download, contentDescription = "Find video", modifier = Modifier.size(22.dp))
                     }
                 }
             }
@@ -367,13 +367,13 @@ private fun StatusLine(state: HomeUiState) {
         message != null -> Text(
             message,
             style = MaterialTheme.typography.bodyMedium,
-            color = if (state.isError) MaterialTheme.colorScheme.error else MaterialTheme.grabbly.muted,
+            color = if (state.isError) MaterialTheme.colorScheme.error else MaterialTheme.grably.muted,
             modifier = Modifier.padding(horizontal = 6.dp),
         )
         state.detected != null -> Row(
             Modifier
                 .clip(CircleShape)
-                .background(MaterialTheme.grabbly.accentSoft)
+                .background(MaterialTheme.grably.accentSoft)
                 .padding(start = 4.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -382,16 +382,16 @@ private fun StatusLine(state: HomeUiState) {
             Text(
                 "${state.detected.displayName} link found. Tap download.",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.grabbly.onAccentSoft,
+                color = MaterialTheme.grably.onAccentSoft,
             )
         }
         else -> Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(GrabblyIcons.Shield, contentDescription = null, tint = MaterialTheme.grabbly.muted, modifier = Modifier.size(15.dp))
+            Icon(GrablyIcons.Shield, contentDescription = null, tint = MaterialTheme.grably.muted, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(6.dp))
             Text(
                 "Only download videos you own or have permission to save.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.grabbly.muted,
+                color = MaterialTheme.grably.muted,
             )
         }
     }
@@ -421,7 +421,7 @@ private fun PlatformRow(onOpen: (Platform) -> Unit) {
                 Text(
                     platform.displayName,
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.grabbly.muted,
+                    color = MaterialTheme.grably.muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -463,17 +463,17 @@ private fun RecentCard(item: DownloadEntity, onPlay: () -> Unit, onShare: () -> 
                 Text(
                     listOfNotNull(item.optionLabel, Format.size(item.totalBytes).takeIf { item.totalBytes > 0 }).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.grabbly.muted,
+                    color = MaterialTheme.grably.muted,
                 )
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(GrabblyIcons.Check, contentDescription = null, tint = MaterialTheme.grabbly.success, modifier = Modifier.size(14.dp))
+                    Icon(GrablyIcons.Check, contentDescription = null, tint = MaterialTheme.grably.success, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text("Saved to your phone", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.grabbly.success)
+                    Text("Saved to your phone", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.grably.success)
                 }
             }
             IconButton(onClick = onShare) {
-                Icon(GrabblyIcons.Share, contentDescription = "Share", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
+                Icon(GrablyIcons.Share, contentDescription = "Share", tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(20.dp))
             }
         }
     }
@@ -483,7 +483,7 @@ private fun RecentCard(item: DownloadEntity, onPlay: () -> Unit, onShare: () -> 
 private fun ShareTip() {
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.grabbly.accentSoft,
+        color = MaterialTheme.grably.accentSoft,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
@@ -494,16 +494,16 @@ private fun ShareTip() {
                     .background(MaterialTheme.colorScheme.primary),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(GrabblyIcons.Share, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
+                Icon(GrablyIcons.Share, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
             }
             Spacer(Modifier.width(12.dp))
             Column {
-                Text("Even quicker: share to Grabbly", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                Text("Even quicker: share to Grably", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "In TikTok, Instagram or X, tap Share, then pick Grabbly. The video opens here, ready to download.",
+                    "In TikTok, Instagram or X, tap Share, then pick Grably. The video opens here, ready to download.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.grabbly.muted,
+                    color = MaterialTheme.grably.muted,
                 )
             }
         }

@@ -17,7 +17,7 @@ import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.grabbly.downloader.data.DownloadRepository
-import com.grabbly.downloader.data.GrabblyApi
+import com.grabbly.downloader.data.GrablyApi
 import com.grabbly.downloader.util.DeviceLock
 import com.grabbly.downloader.util.QualityPreference
 import org.junit.After
@@ -31,8 +31,8 @@ import java.io.File
 /**
  * Runs the real app on a phone or emulator.
  *
- * The download tests need a Grabbly server; CI starts a stand-in one (android/ci/fake_server.py)
- * and builds the app with -Pgrabbly.apiBaseUrl=http://10.0.2.2:8000.
+ * The download tests need a Grably server; CI starts a stand-in one (android/ci/fake_server.py)
+ * and builds the app with -Pgrably.apiBaseUrl=http://10.0.2.2:8000.
  */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -99,7 +99,7 @@ class AppTest {
 
         typeLink("https://youtube.com/watch?v=1")
         compose.onNodeWithContentDescription("Find video").performClick()
-        compose.waitUntilExactlyOneExists(hasText("Grabbly doesn't support youtube.com yet", substring = true), 5_000)
+        compose.waitUntilExactlyOneExists(hasText("Grably doesn't support youtube.com yet", substring = true), 5_000)
 
         compose.onNodeWithContentDescription("Clear").performClick()
         typeLink("Look at this https://www.tiktok.com/@ava/video/7311")
@@ -107,7 +107,7 @@ class AppTest {
 
         if (BuildConfig.API_BASE_URL.isEmpty()) {
             compose.onNodeWithContentDescription("Find video").performClick()
-            compose.waitUntilExactlyOneExists(hasText(GrabblyApi.NOT_CONFIGURED), 5_000)
+            compose.waitUntilExactlyOneExists(hasText(GrablyApi.NOT_CONFIGURED), 5_000)
         }
         compose.onNodeWithContentDescription("Clear").performClick()
 
@@ -149,11 +149,11 @@ class AppTest {
         assumeTrue("needs the stand-in server", needsServer)
         skipWelcome()
 
-        typeLink("https://www.tiktok.com/@grabbly/video/1234567890")
+        typeLink("https://www.tiktok.com/@grably/video/1234567890")
         compose.onNodeWithContentDescription("Find video").performClick()
 
         // Quality picker
-        waitFor("the quality picker", 15_000) { hasText("Grabbly test clip") }
+        waitFor("the quality picker", 15_000) { hasText("Grably test clip") }
         compose.onNodeWithText("Copy caption").assertExists()
         compose.onNodeWithText("MP4 · 720p").performClick()
 
@@ -162,10 +162,10 @@ class AppTest {
         compose.onNodeWithContentDescription("Downloads").performClick()
         waitForSaved(1)
 
-        // Grabbly's player (the stand-in "video" is random bytes, so it says it can't play it)
-        compose.onNodeWithText("Grabbly test clip").performClick()
+        // Grably's player (the stand-in "video" is random bytes, so it says it can't play it)
+        compose.onNodeWithText("Grably test clip").performClick()
         waitFor("the player", 15_000) {
-            hasText("Grabbly can't play this file.") or hasContentDescription("Pause") or hasContentDescription("Play")
+            hasText("Grably can't play this file.") or hasContentDescription("Pause") or hasContentDescription("Play")
         }
         compose.onNodeWithContentDescription("Back").performClick()
         waitForSaved(1, 5_000)
@@ -211,9 +211,9 @@ class AppTest {
         container.settings.setQuality(QualityPreference.P720)
         skipWelcome()
 
-        typeLink("https://www.tiktok.com/@grabbly/video/1234567890")
+        typeLink("https://www.tiktok.com/@grably/video/1234567890")
         compose.onNodeWithContentDescription("Find video").performClick()
-        waitFor("the download to start", 15_000) { hasText("Downloading “Grabbly test clip”") }
+        waitFor("the download to start", 15_000) { hasText("Downloading “Grably test clip”") }
         compose.onNodeWithContentDescription("Downloads").performClick()
         waitForSaved(1)
         compose.onNodeWithText("MP4 · 720p", substring = true).assertExists()
@@ -226,7 +226,7 @@ class AppTest {
 
         compose.onNodeWithText("Paste several links").performClick()
         waitFor("the several links screen") { hasText("Paste links here") }
-        typeLink("https://www.tiktok.com/@grabbly/video/1234567890\nhttps://www.instagram.com/p/Ccarousel/")
+        typeLink("https://www.tiktok.com/@grably/video/1234567890\nhttps://www.instagram.com/p/Ccarousel/")
         compose.onNodeWithText("Download all (2)").performClick()
         waitFor("the list to finish", 30_000) { hasText("Done: 2 added.") }
         compose.onNodeWithText("See downloads").performClick()

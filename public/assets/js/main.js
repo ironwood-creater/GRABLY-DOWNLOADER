@@ -1,9 +1,9 @@
-/* Grabbly: website behavior and the web downloader */
+/* Grably: website behavior and the web downloader */
 (function () {
   'use strict';
-  window.__grabbly = true; // tells the fallback in index.html that this script loaded
+  window.__grably = true; // tells the fallback in index.html that this script loaded
 
-  /* Platforms Grabbly supports, matched by hostname. */
+  /* Platforms Grably supports, matched by hostname. */
   var PLATFORMS = [
     { name: 'TikTok', cls: 'tiktok', hosts: ['tiktok.com'] },
     { name: 'Instagram', cls: 'instagram', hosts: ['instagram.com', 'instagr.am'] },
@@ -81,7 +81,7 @@
   var submitBtn = form && form.querySelector('.checker__submit');
   var label = form && form.querySelector('.checker__label');
 
-  var apiMeta = document.querySelector('meta[name="grabbly-api"]');
+  var apiMeta = document.querySelector('meta[name="grably-api"]');
   var API = ((apiMeta && apiMeta.content) || '').trim().replace(/\/+$/, '');
 
   function ApiError(message) { this.message = message; }
@@ -97,7 +97,7 @@
     return res.json().catch(function () { return null; }).then(function (body) {
       if (body && body.error) return body.error;
       if (res.status === 429) return 'You\'re going a bit fast. Wait a minute and try again.';
-      if (res.status === 503) return 'Grabbly is busy right now. Try again in a moment.';
+      if (res.status === 503) return 'Grably is busy right now. Try again in a moment.';
       return 'Something went wrong. Please try again.';
     });
   }
@@ -114,7 +114,7 @@
   }
 
   function setApiState(ok) {
-    if (label) label.textContent = ok ? defaultLabel : 'Check a link: does Grabbly support it?';
+    if (label) label.textContent = ok ? defaultLabel : 'Check a link: does Grably support it?';
     return ok;
   }
 
@@ -156,7 +156,7 @@
 
   function explain(outcome) {
     if (outcome.state === 'unsupported') {
-      setMessage('<span>Grabbly doesn\'t support <strong>' + escapeHtml(outcome.host) + '</strong> yet. It works with ' + SUPPORTED + '.</span>', 'is-error');
+      setMessage('<span>Grably doesn\'t support <strong>' + escapeHtml(outcome.host) + '</strong> yet. It works with ' + SUPPORTED + '.</span>', 'is-error');
     } else if (outcome.state === 'invalid') {
       setMessage('<span>That doesn\'t look like a link. In the social app, tap <strong>Share → Copy link</strong>, then paste it here.</span>', 'is-error');
     } else if (outcome.state === 'empty') {
@@ -261,7 +261,7 @@
       .catch(function (err) {
         var msg = err instanceof ApiError ? err.message
           : err && err.name === 'AbortError' ? 'That took too long. Please try again.'
-          : 'Couldn\'t reach Grabbly. Check your connection and try again.';
+          : 'Couldn\'t reach Grably. Check your connection and try again.';
         setMessage('<span>' + escapeHtml(msg) + '</span>', 'is-error');
       })
       .finally(function () { setLoading(false); });
@@ -313,7 +313,7 @@
         if (!res.ok) return readError(res).then(function (msg) { throw new ApiError(msg); });
         var total = Number(res.headers.get('Content-Length')) || 0;
         var type = res.headers.get('Content-Type') || 'application/octet-stream';
-        var name = filenameFrom(res.headers.get('Content-Disposition')) || 'grabbly-video.mp4';
+        var name = filenameFrom(res.headers.get('Content-Disposition')) || 'grably-video.mp4';
         bar.classList.remove('is-indeterminate');
         if (!res.body || !res.body.getReader) {
           return res.blob().then(function (blob) { return { blob: blob, name: name }; });
@@ -492,7 +492,7 @@
 
   /* ---------- Google AdSense ----------
    * Ads appear only when a publisher ID and ad unit ID are set (meta tags in index.html, filled in by
-   * the server from GRABBLY_ADSENSE_CLIENT / GRABBLY_ADSENSE_SLOT). Google's script loads after the page
+   * the server from GRABLY_ADSENSE_CLIENT / GRABLY_ADSENSE_SLOT). Google's script loads after the page
    * has finished loading, and each ad is requested only when it's about to scroll into view, so ads
    * never slow down the first paint or scrolling.
    */
@@ -500,8 +500,8 @@
     var m = document.querySelector('meta[name="' + name + '"]');
     return m ? m.content.trim() : '';
   };
-  var adClient = metaContent('grabbly-ads-client');
-  var adUnit = metaContent('grabbly-ads-slot');
+  var adClient = metaContent('grably-ads-client');
+  var adUnit = metaContent('grably-ads-slot');
   var adSpaces = [].slice.call(document.querySelectorAll('[data-ad]'));
   var hideAds = function () {
     document.documentElement.classList.remove('has-ads');

@@ -74,7 +74,7 @@ object SystemActions {
     }
 
     /**
-     * Puts [text] on the clipboard. Returns the clipboard's new timestamp, so Grabbly doesn't pick up
+     * Puts [text] on the clipboard. Returns the clipboard's new timestamp, so Grably doesn't pick up
      * its own copy as a "copied link" when the user comes back.
      */
     fun copyText(context: Context, label: String, text: String): Long? {
@@ -96,7 +96,7 @@ object SystemActions {
     /**
      * Text on the clipboard if it changed since [lastStamp], with its new timestamp.
      * Only reads the clipboard when something new was copied, so Android's
-     * "Grabbly pasted from your clipboard" notice appears just once per copied link.
+     * "Grably pasted from your clipboard" notice appears just once per copied link.
      */
     fun newClipboardText(context: Context, lastStamp: Long): Pair<String, Long>? {
         val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return null

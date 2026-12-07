@@ -17,7 +17,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 import java.io.IOException
 
-class GrabblyApiTest {
+class GrablyApiTest {
 
     /** Answers requests in-process instead of over the network, and remembers what was asked. */
     private class FakeServer(private val respond: (Request) -> Pair<Int, String>) : Interceptor {
@@ -39,8 +39,8 @@ class GrabblyApiTest {
         }
     }
 
-    private fun api(server: Interceptor, base: String = "https://grabbly.example.com/") =
-        GrabblyApi(base, OkHttpClient.Builder().addInterceptor(server).build())
+    private fun api(server: Interceptor, base: String = "https://grably.example.com/") =
+        GrablyApi(base, OkHttpClient.Builder().addInterceptor(server).build())
 
     private fun expectError(expected: String, block: suspend () -> Unit) {
         try {
@@ -76,7 +76,7 @@ class GrabblyApiTest {
         assertEquals("Golden hour drive", video.title)
         assertEquals("TikTok", video.platformName)
         assertEquals(38, video.duration)
-        assertEquals("https://grabbly.example.com/api/thumb?u=abc&s=def", video.thumbnail)
+        assertEquals("https://grably.example.com/api/thumb?u=abc&s=def", video.thumbnail)
         assertEquals(listOf("v1080", "audio"), video.options.map { it.id })
         assertEquals("MP4 · 1080p", video.options[0].label)
         assertFalse(video.options[0].isAudio)
@@ -85,7 +85,7 @@ class GrabblyApiTest {
 
         val request = server.requests.single()
         assertEquals("POST", request.method)
-        assertEquals("https://grabbly.example.com/api/info", request.url.toString())
+        assertEquals("https://grably.example.com/api/info", request.url.toString())
         assertEquals("""{"url":"https://vm.tiktok.com/abc","items":true}""", server.bodies.single())
         // An answer without "items" (an older server) still gives one item to download
         assertEquals(1, video.allItems.size)
@@ -101,13 +101,13 @@ class GrabblyApiTest {
 
     @Test
     fun hasFriendlyDefaultsWhenTheServerSaysNothing() {
-        expectError("Grabbly is starting up or busy. Please try again in a moment.") {
+        expectError("Grably is starting up or busy. Please try again in a moment.") {
             api(FakeServer { 503 to "<html>Service Unavailable</html>" }).info("https://x.com/a/status/1")
         }
         expectError("You're going a bit fast. Wait a minute and try again.") {
             api(FakeServer { 429 to "" }).info("https://x.com/a/status/1")
         }
-        expectError(GrabblyApi.GENERIC_ERROR) {
+        expectError(GrablyApi.GENERIC_ERROR) {
             api(FakeServer { 200 to "not json" }).info("https://x.com/a/status/1")
         }
     }
@@ -115,7 +115,7 @@ class GrabblyApiTest {
     @Test
     fun reportsConnectionProblems() {
         val offline = Interceptor { throw IOException("no network") }
-        expectError(GrabblyApi.NETWORK_ERROR) { api(offline).info("https://x.com/a/status/1") }
+        expectError(GrablyApi.NETWORK_ERROR) { api(offline).info("https://x.com/a/status/1") }
     }
 
     @Test
@@ -123,7 +123,7 @@ class GrabblyApiTest {
         val server = FakeServer { 200 to sample }
         val unset = api(server, base = "")
         assertFalse(unset.isConfigured)
-        expectError(GrabblyApi.NOT_CONFIGURED) { unset.info("https://x.com/a/status/1") }
+        expectError(GrablyApi.NOT_CONFIGURED) { unset.info("https://x.com/a/status/1") }
         assertTrue(server.requests.isEmpty())
     }
 
@@ -149,7 +149,7 @@ class GrabblyApiTest {
         assertTrue(video.items[1].isPhoto)
         assertTrue(video.items[1].options.single().isPhoto)
         assertEquals("JPG · 1080 × 1350", video.items[1].options.single().label)
-        assertEquals("https://grabbly.example.com/api/thumb?u=2", video.items[1].thumbnail)
+        assertEquals("https://grably.example.com/api/thumb?u=2", video.items[1].thumbnail)
     }
 
     @Test

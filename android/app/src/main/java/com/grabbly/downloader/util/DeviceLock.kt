@@ -10,7 +10,7 @@ import android.os.CancellationSignal
 
 /**
  * Unlocks the private folder with the phone's own lock: fingerprint, face, PIN, pattern or
- * password. Grabbly never sees or stores any of them.
+ * password. Grably never sees or stores any of them.
  */
 object DeviceLock {
 

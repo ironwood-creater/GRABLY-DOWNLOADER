@@ -39,11 +39,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.grabbly.downloader.data.Platform
-import com.grabbly.downloader.ui.components.GrabblyMark
+import com.grabbly.downloader.ui.components.GrablyMark
 import com.grabbly.downloader.ui.components.PlatformBadge
-import com.grabbly.downloader.ui.icons.GrabblyIcons
+import com.grabbly.downloader.ui.icons.GrablyIcons
 import com.grabbly.downloader.ui.theme.Brand
-import com.grabbly.downloader.ui.theme.grabbly
+import com.grabbly.downloader.ui.theme.grably
 
 /** First-run welcome screen. */
 @Composable
@@ -70,7 +70,7 @@ fun OnboardingScreen(onContinue: () -> Unit) {
             ) {
                 CardStack()
             }
-            GrabblyMark(
+            GrablyMark(
                 size = 76.dp,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
@@ -95,9 +95,9 @@ fun OnboardingScreen(onContinue: () -> Unit) {
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                "Save videos from TikTok, Instagram, Twitch and more straight to your phone. Copy a link, open Grabbly, done.",
+                "Save videos from TikTok, Instagram, Twitch and more straight to your phone. Copy a link, open Grably, done.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.grabbly.muted,
+                color = MaterialTheme.grably.muted,
                 textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(20.dp))
@@ -129,7 +129,7 @@ fun OnboardingScreen(onContinue: () -> Unit) {
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
             ) {
-                Icon(GrabblyIcons.ArrowRight, contentDescription = "Get started", modifier = Modifier.size(26.dp))
+                Icon(GrablyIcons.ArrowRight, contentDescription = "Get started", modifier = Modifier.size(26.dp))
             }
         }
     }
@@ -210,7 +210,7 @@ private fun VideoCard(modifier: Modifier, width: Dp, colors: List<Color>, platfo
                 .border(1.dp, Color.White.copy(alpha = 0.6f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(GrabblyIcons.Play, contentDescription = null, tint = Color.White, modifier = Modifier.size(if (highlighted) 22.dp else 18.dp))
+            Icon(GrablyIcons.Play, contentDescription = null, tint = Color.White, modifier = Modifier.size(if (highlighted) 22.dp else 18.dp))
         }
         Column(
             Modifier
@@ -242,7 +242,7 @@ private fun VideoCard(modifier: Modifier, width: Dp, colors: List<Color>, platfo
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Icon(GrabblyIcons.Download, contentDescription = null, tint = Brand.Navy900, modifier = Modifier.size(12.dp))
+                    Icon(GrablyIcons.Download, contentDescription = null, tint = Brand.Navy900, modifier = Modifier.size(12.dp))
                     Text("Saved", style = MaterialTheme.typography.labelSmall, color = Brand.Navy900)
                 }
             }

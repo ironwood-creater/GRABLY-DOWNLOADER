@@ -55,14 +55,14 @@ import com.grabbly.downloader.ui.components.ProgressLine
 import com.grabbly.downloader.ui.components.SegmentedControl
 import com.grabbly.downloader.ui.components.Thumbnail
 import com.grabbly.downloader.ui.components.copyForUser
-import com.grabbly.downloader.ui.icons.GrabblyIcons
-import com.grabbly.downloader.ui.theme.grabbly
+import com.grabbly.downloader.ui.icons.GrablyIcons
+import com.grabbly.downloader.ui.theme.grably
 import com.grabbly.downloader.util.Captions
 import com.grabbly.downloader.util.Format
 import com.grabbly.downloader.util.SystemActions
 
 /**
- * The Downloads list. With [privateFolder] it is the private folder instead: files kept inside Grabbly,
+ * The Downloads list. With [privateFolder] it is the private folder instead: files kept inside Grably,
  * out of the gallery, opened with the phone's fingerprint, face or PIN ([onOpenPrivate] unlocks it).
  */
 @Composable
@@ -96,7 +96,7 @@ fun DownloadsScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(GrabblyIcons.ChevronLeft, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
+                    Icon(GrablyIcons.ChevronLeft, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
                 }
                 Text(
                     if (privateFolder) "Private folder" else "Downloads",
@@ -106,7 +106,7 @@ fun DownloadsScreen(
                 )
                 if (!privateFolder) {
                     IconButton(onClick = onOpenPrivate) {
-                        Icon(GrabblyIcons.Lock, contentDescription = "Private folder", tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(22.dp))
+                        Icon(GrablyIcons.Lock, contentDescription = "Private folder", tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(22.dp))
                     }
                 }
             }
@@ -115,12 +115,12 @@ fun DownloadsScreen(
                     Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(GrabblyIcons.Lock, contentDescription = null, tint = MaterialTheme.grabbly.muted, modifier = Modifier.size(14.dp))
+                    Icon(GrablyIcons.Lock, contentDescription = null, tint = MaterialTheme.grably.muted, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         "Only you can open these. They aren't in your gallery.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.grabbly.muted,
+                        color = MaterialTheme.grably.muted,
                     )
                 }
             } else {
@@ -147,7 +147,7 @@ fun DownloadsScreen(
                             Text(
                                 group.label,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.grabbly.muted,
+                                color = MaterialTheme.grably.muted,
                                 modifier = Modifier
                                     .animateItem()
                                     .padding(top = 10.dp, bottom = 2.dp, start = 4.dp),
@@ -279,21 +279,21 @@ private fun DownloadRow(item: DownloadEntity, modifier: Modifier, onOpen: () -> 
                             listOfNotNull(item.optionLabel, Format.size(item.totalBytes).takeIf { item.totalBytes > 0 })
                                 .joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.grabbly.muted,
+                            color = MaterialTheme.grably.muted,
                         )
                         Spacer(Modifier.height(4.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
-                                if (item.isPrivate) GrabblyIcons.Lock else GrabblyIcons.Check,
+                                if (item.isPrivate) GrablyIcons.Lock else GrablyIcons.Check,
                                 contentDescription = null,
-                                tint = MaterialTheme.grabbly.success,
+                                tint = MaterialTheme.grably.success,
                                 modifier = Modifier.size(14.dp),
                             )
                             Spacer(Modifier.width(4.dp))
                             Text(
                                 if (item.isPrivate) "Private" else "Saved",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.grabbly.success,
+                                color = MaterialTheme.grably.success,
                             )
                         }
                     }
@@ -311,7 +311,7 @@ private fun DownloadRow(item: DownloadEntity, modifier: Modifier, onOpen: () -> 
                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
                             modifier = Modifier.height(32.dp),
                         ) {
-                            Icon(GrabblyIcons.Retry, contentDescription = null, modifier = Modifier.size(14.dp))
+                            Icon(GrablyIcons.Retry, contentDescription = null, modifier = Modifier.size(14.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Try again", style = MaterialTheme.typography.labelMedium)
                         }
@@ -331,7 +331,7 @@ private fun DownloadRow(item: DownloadEntity, modifier: Modifier, onOpen: () -> 
                                 else -> "Preparing your video…"
                             },
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.grabbly.muted,
+                            color = MaterialTheme.grably.muted,
                         )
                         Spacer(Modifier.height(8.dp))
                         ProgressLine(fraction)
@@ -348,7 +348,7 @@ private fun RowMenu(item: DownloadEntity, onOpen: () -> Unit, actions: RowAction
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
-            Icon(GrabblyIcons.More, contentDescription = "More options", tint = MaterialTheme.grabbly.muted, modifier = Modifier.size(20.dp))
+            Icon(GrablyIcons.More, contentDescription = "More options", tint = MaterialTheme.grably.muted, modifier = Modifier.size(20.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             val close = { open = false }
@@ -415,20 +415,20 @@ private fun EmptyState(privateFolder: Boolean, filter: DownloadFilter, hasAny: B
             Modifier
                 .size(72.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.grabbly.accentSoft),
+                .background(MaterialTheme.grably.accentSoft),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                if (privateFolder) GrabblyIcons.Lock else GrabblyIcons.Inbox,
+                if (privateFolder) GrablyIcons.Lock else GrablyIcons.Inbox,
                 contentDescription = null,
-                tint = MaterialTheme.grabbly.onAccentSoft,
+                tint = MaterialTheme.grably.onAccentSoft,
                 modifier = Modifier.size(30.dp),
             )
         }
         Spacer(Modifier.height(16.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         Spacer(Modifier.height(6.dp))
-        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.grabbly.muted, textAlign = TextAlign.Center)
+        Text(body, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.grably.muted, textAlign = TextAlign.Center)
         if (!hasAny && !privateFolder) {
             Spacer(Modifier.height(20.dp))
             Button(
@@ -438,7 +438,7 @@ private fun EmptyState(privateFolder: Boolean, filter: DownloadFilter, hasAny: B
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
             ) {
-                Icon(GrabblyIcons.Link, contentDescription = null, modifier = Modifier.size(16.dp))
+                Icon(GrablyIcons.Link, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Paste a link")
             }

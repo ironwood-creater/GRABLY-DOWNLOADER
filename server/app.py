@@ -1,4 +1,4 @@
-"""Grabbly web server: serves the website and the video download API.
+"""Grably web server: serves the website and the video download API.
 
 Run locally:
     uvicorn server.app:app --reload
@@ -35,21 +35,22 @@ from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import DEFAULT_EXCLUDED_CONTENT_TYPES, GZipMiddleware
 
 from . import downloader, site
+from .config import setting
 
-log = logging.getLogger("grabbly")
-logging.basicConfig(level=os.environ.get("GRABBLY_LOG_LEVEL", "INFO"))
+log = logging.getLogger("grably")
+logging.basicConfig(level=setting("LOG_LEVEL", "INFO"))
 
 PUBLIC = site.PUBLIC  # everything the website serves (pages, CSS, JS, fonts, images)
 ON_VERCEL = os.environ.get("VERCEL") == "1"
-SECRET = (os.environ.get("GRABBLY_SECRET") or "").encode()
+SECRET = (setting("SECRET") or "").encode()
 if not SECRET:
     if ON_VERCEL:
         # Each Vercel instance would pick its own random key and thumbnails would break
-        log.warning("GRABBLY_SECRET isn't set; thumbnails may not load. Set it in the project's environment variables")
+        log.warning("GRABLY_SECRET isn't set; thumbnails may not load. Set it in the project's environment variables")
     SECRET = secrets.token_hex(32).encode()
 # Behind a proxy that sets X-Forwarded-For (Vercel always does, and its value can't be faked)
-TRUST_PROXY = os.environ.get("GRABBLY_TRUST_PROXY", "1" if ON_VERCEL else "0").lower() in ("1", "true", "yes")
-PROXY_HOPS = max(1, int(os.environ.get("GRABBLY_PROXY_HOPS", 1)))
+TRUST_PROXY = setting("TRUST_PROXY", "1" if ON_VERCEL else "0").lower() in ("1", "true", "yes")
+PROXY_HOPS = max(1, int(setting("PROXY_HOPS", "1")))
 MAX_THUMB_BYTES = 5 * 1024 * 1024
 STALE_AFTER = 3 * 60 * 60  # seconds before an abandoned temp download folder is removed
 
@@ -88,9 +89,9 @@ class RateLimiter:
         self._next_sweep = now + self.window
 
 
-info_limit = RateLimiter(int(os.environ.get("GRABBLY_INFO_PER_MIN", 30)))
-download_limit = RateLimiter(int(os.environ.get("GRABBLY_DOWNLOADS_PER_MIN", 10)))
-download_slots = asyncio.Semaphore(int(os.environ.get("GRABBLY_MAX_CONCURRENT", 3)))
+info_limit = RateLimiter(int(setting("INFO_PER_MIN", "30")))
+download_limit = RateLimiter(int(setting("DOWNLOADS_PER_MIN", "10")))
+download_slots = asyncio.Semaphore(int(setting("MAX_CONCURRENT", "3")))
 
 
 def client_ip(request: Request) -> str:
@@ -118,9 +119,9 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Grabbly", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
+app = FastAPI(title="Grably", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 
-origins = [o.strip() for o in os.environ.get("GRABBLY_ALLOWED_ORIGINS", "").split(",") if o.strip()]
+origins = [o.strip() for o in setting("ALLOWED_ORIGINS", "").split(",") if o.strip()]
 if origins:  # only needed when the website is hosted somewhere else than the API
     app.add_middleware(
         CORSMiddleware,
@@ -156,8 +157,8 @@ async def response_headers(request: Request, call_next):
     return response
 
 
-@app.exception_handler(downloader.GrabblyError)
-async def grabbly_error(_request: Request, exc: downloader.GrabblyError):
+@app.exception_handler(downloader.GrablyError)
+async def grably_error(_request: Request, exc: downloader.GrablyError):
     return error(exc.message, exc.status)
 
 
@@ -218,7 +219,7 @@ async def download(
     if not download_limit.allow(client_ip(request)):
         return error("You're downloading a bit fast. Wait a minute and try again.", 429)
     if download_slots.locked():
-        return error("Grabbly is busy right now. Try again in a moment.", 503)
+        return error("Grably is busy right now. Try again in a moment.", 503)
     # Sweep folders left behind by downloads that were cut off mid-transfer
     await run_in_threadpool(downloader.cleanup_stale, STALE_AFTER)
     async with download_slots:

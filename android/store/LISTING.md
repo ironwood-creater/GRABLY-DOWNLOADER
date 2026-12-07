@@ -1,11 +1,11 @@
-# Google Play store listing for Grabbly
+# Google Play store listing for Grably
 
 Everything Play Console asks for, ready to paste. Graphics are in this folder:
 
 | What Play Console asks for | File | Size |
 |---|---|---|
 | App icon | `graphics/icon-512.png` | 512 × 512 PNG |
-| Promo video (upload to YouTube, paste the link) | `promo/grabbly-promo.mp4` | 1920 × 1080, 15 s |
+| Promo video (upload to YouTube, paste the link) | `promo/grably-promo.mp4` | 1920 × 1080, 15 s |
 | Feature graphic | `graphics/feature-graphic.png` | 1024 × 500 PNG, no transparency |
 | Phone screenshots (12 to choose from) | `screenshots/phone/01-…12-….png` | 1080 × 1920 PNG |
 | Plain screenshots, if you prefer them without captions | `screenshots/raw/` | 1080 × 1920 PNG |
@@ -17,7 +17,7 @@ Play shows 2 to 8 phone screenshots. There are 12 here; the 8 marked ★ below a
 **App name** (30 characters max)
 
 ```
-Grabbly: Video Saver
+Grably: Video Saver
 ```
 
 **Short description** (80 characters max)
@@ -29,24 +29,24 @@ Save videos and photos from your favorite apps. Free, fast and no sign-up.
 **Full description** (4,000 characters max)
 
 ```
-Grabbly saves videos and photos to your phone in a couple of taps. Copy a post's link, open Grabbly, and pick the quality you want. It lands in your gallery, ready to watch offline or share.
+Grably saves videos and photos to your phone in a couple of taps. Copy a post's link, open Grably, and pick the quality you want. It lands in your gallery, ready to watch offline or share.
 
 HOW IT WORKS
-• Copy a link in your favorite app, or tap Share and pick Grabbly
-• Grabbly finds the video and shows the qualities available
+• Copy a link in your favorite app, or tap Share and pick Grably
+• Grably finds the video and shows the qualities available
 • Choose MP4 in up to 1080p, or save just the sound as MP3
 • Save photos and whole albums too
-• Paste several links at once and Grabbly downloads them one after another
+• Paste several links at once and Grably downloads them one after another
 • Find everything in Downloads, or in your phone's Gallery
 
-WHY GRABBLY
+WHY GRABLY
 • Free, with no account and no sign-up
 • Built-in player: watch videos and view photos right in the app
 • Private folder: hide downloads from your gallery, opened with your fingerprint or phone PIN
 • Copy a post's caption and hashtags in one tap
 • Set your favorite quality once, or download copied links automatically
 • Downloads keep going in the background, with a progress notification
-• Saved straight to your gallery: Movies/Grabbly (videos), Pictures/Grabbly (photos) and Music/Grabbly (sound)
+• Saved straight to your gallery: Movies/Grably (videos), Pictures/Grably (photos) and Music/Grably (sound)
 • Your download list stays on your phone
 • Light and dark mode
 • No storage permission needed
@@ -58,7 +58,7 @@ Photos and albums: public posts from Instagram and X.
 PLEASE NOTE
 Only download videos and photos you own or have permission to save, and respect the rights of creators. Private posts and posts that need a login can't be downloaded.
 
-Grabbly is an independent app and isn't affiliated with, endorsed by or sponsored by any of the sites it works with. All trademarks belong to their owners.
+Grably is an independent app and isn't affiliated with, endorsed by or sponsored by any of the sites it works with. All trademarks belong to their owners.
 ```
 
 **Screenshot captions** (already on the framed screenshots; ★ = recommended 8)
@@ -80,8 +80,8 @@ Grabbly is an independent app and isn't affiliated with, endorsed by or sponsore
 
 - **App category:** Video Players & Editors (or Tools)
 - **Contact email:** your support email (required)
-- **Website:** https://grabbly-downloader-server.vercel.app
-- **Privacy policy:** https://grabbly-downloader-server.vercel.app/privacy
+- **Website:** https://grably-downloader-server.vercel.app
+- **Privacy policy:** https://grably-downloader-server.vercel.app/privacy
 
 ## App content (Policy section in Play Console)
 
@@ -99,7 +99,7 @@ Grabbly is an independent app and isn't affiliated with, endorsed by or sponsore
 ### Data safety form
 
 The app has no analytics, no ads SDK and no account. What leaves the phone is the video link
-the user enters, sent to the Grabbly server to look up and download the video.
+the user enters, sent to the Grably server to look up and download the video.
 
 - Does your app collect or share any of the required user data types? **Yes**
 - Is all of the user data collected by your app encrypted in transit? **Yes** (HTTPS)
@@ -135,7 +135,7 @@ The user would not get the file they asked for and would have to start the downl
 - Video link (the form asks only for this once **Other** is ticked):
 
 ```
-https://grabbly-downloader-server.vercel.app/download/grabbly-background-download.mp4
+https://grably-downloader-server.vercel.app/download/grably-background-download.mp4
 ```
 
   It is a captioned recording of the real app on an emulator: the user pastes a link, picks a
@@ -157,7 +157,7 @@ warning doesn't block a release and can be ignored.
 | Notifications | Download progress and "saved" messages (asked on the first download) |
 | Foreground service (data sync) | Keep a download going in the background |
 | Wake lock, run at startup | Added by Android's WorkManager library, so queued downloads resume after a restart |
-| Biometric (fingerprint or face) | Opens the private folder with the phone's own screen lock; Grabbly never sees it |
+| Biometric (fingerprint or face) | Opens the private folder with the phone's own screen lock; Grably never sees it |
 
 No storage, camera, location, contacts or "all apps" permissions.
 

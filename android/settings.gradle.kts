@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Grabbly"
+rootProject.name = "Grably"
 include(":app")

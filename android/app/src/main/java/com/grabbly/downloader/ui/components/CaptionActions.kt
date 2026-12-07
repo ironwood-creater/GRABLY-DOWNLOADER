@@ -13,12 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.grabbly.downloader.appContainer
-import com.grabbly.downloader.ui.icons.GrabblyIcons
+import com.grabbly.downloader.ui.icons.GrablyIcons
 import com.grabbly.downloader.util.Captions
 import com.grabbly.downloader.util.SystemActions
 
 /**
- * Copies text for the user. Remembers the clipboard's new timestamp so Grabbly doesn't pick up its
+ * Copies text for the user. Remembers the clipboard's new timestamp so Grably doesn't pick up its
  * own copy (a caption may contain a link) as a newly copied video link.
  */
 fun copyForUser(context: Context, label: String, text: String) {
@@ -35,13 +35,13 @@ fun CaptionActions(caption: String?, modifier: Modifier = Modifier) {
         AssistChip(
             onClick = { copyForUser(context, "Caption", caption) },
             label = { Text("Copy caption") },
-            leadingIcon = { Icon(GrabblyIcons.Copy, contentDescription = null, modifier = Modifier.size(16.dp)) },
+            leadingIcon = { Icon(GrablyIcons.Copy, contentDescription = null, modifier = Modifier.size(16.dp)) },
         )
         if (hashtags != null) {
             AssistChip(
                 onClick = { copyForUser(context, "Hashtags", hashtags) },
                 label = { Text("Copy hashtags") },
-                leadingIcon = { Icon(GrabblyIcons.Hash, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                leadingIcon = { Icon(GrablyIcons.Hash, contentDescription = null, modifier = Modifier.size(16.dp)) },
             )
         }
     }

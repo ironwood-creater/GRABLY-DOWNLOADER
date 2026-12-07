@@ -44,13 +44,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabbly.downloader.BuildConfig
-import com.grabbly.downloader.ui.icons.GrabblyIcons
-import com.grabbly.downloader.ui.theme.grabbly
+import com.grabbly.downloader.ui.icons.GrablyIcons
+import com.grabbly.downloader.ui.theme.grably
 import com.grabbly.downloader.util.QualityPreference
 import com.grabbly.downloader.util.Settings
 import com.grabbly.downloader.util.SystemActions
 
-private const val WEBSITE = "https://grabbly-downloader-server.vercel.app"
+private const val WEBSITE = "https://grably-downloader-server.vercel.app"
 
 @Composable
 fun SettingsScreen(settings: Settings, onBack: () -> Unit, onOpenPrivate: () -> Unit) {
@@ -73,7 +73,7 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onOpenPrivate: () -> 
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(GrabblyIcons.ChevronLeft, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
+                Icon(GrablyIcons.ChevronLeft, contentDescription = "Back", tint = MaterialTheme.colorScheme.onBackground)
             }
             Text("Settings", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
         }
@@ -88,7 +88,7 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onOpenPrivate: () -> 
         ) {
             Section("Downloads") {
                 SettingRow(
-                    icon = GrabblyIcons.Play,
+                    icon = GrablyIcons.Play,
                     title = "Video quality",
                     detail = if (quality == QualityPreference.Ask) {
                         "Ask every time"
@@ -104,16 +104,16 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onOpenPrivate: () -> 
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconBubble(GrabblyIcons.Clipboard)
+                    IconBubble(GrablyIcons.Clipboard)
                     Spacer(Modifier.width(14.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Download copied links automatically", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            "When you copy or share a link and open Grabbly, it downloads right away in your video quality " +
+                            "When you copy or share a link and open Grably, it downloads right away in your video quality " +
                                 "(the best quality if it's set to Ask). Posts with several videos or photos are saved in full.",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.grabbly.muted,
+                            color = MaterialTheme.grably.muted,
                         )
                     }
                     Spacer(Modifier.width(10.dp))
@@ -127,7 +127,7 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onOpenPrivate: () -> 
 
             Section("Private folder") {
                 SettingRow(
-                    icon = GrabblyIcons.Lock,
+                    icon = GrablyIcons.Lock,
                     title = "Open private folder",
                     detail = "Hide videos and photos from your gallery. Opens with your fingerprint, face or phone PIN.",
                     onClick = onOpenPrivate,
@@ -135,19 +135,19 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onOpenPrivate: () -> 
             }
 
             Section("About") {
-                SettingRow(icon = GrabblyIcons.Shield, title = "Privacy policy", detail = "What Grabbly does with the links you paste", onClick = {
+                SettingRow(icon = GrablyIcons.Shield, title = "Privacy policy", detail = "What Grably does with the links you paste", onClick = {
                     SystemActions.openWebsite(context, "$site/privacy")
                 })
-                SettingRow(icon = GrabblyIcons.Link, title = "Grabbly website", detail = "Download videos on your computer too", onClick = {
+                SettingRow(icon = GrablyIcons.Link, title = "Grably website", detail = "Download videos on your computer too", onClick = {
                     SystemActions.openWebsite(context, site)
                 })
-                SettingRow(icon = GrabblyIcons.Check, title = "Version", detail = BuildConfig.VERSION_NAME, onClick = null)
+                SettingRow(icon = GrablyIcons.Check, title = "Version", detail = BuildConfig.VERSION_NAME, onClick = null)
             }
 
             Text(
                 "Only download videos and photos you own or have permission to save, and respect creators' rights.",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.grabbly.muted,
+                color = MaterialTheme.grably.muted,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
             )
         }
@@ -175,7 +175,7 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onOpenPrivate: () -> 
                             Spacer(Modifier.width(12.dp))
                             Column {
                                 Text(option.label, style = MaterialTheme.typography.bodyLarge)
-                                Text(option.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.grabbly.muted)
+                                Text(option.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.grably.muted)
                             }
                         }
                     }
@@ -192,7 +192,7 @@ private fun Section(title: String, content: @Composable () -> Unit) {
         Text(
             title,
             style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.grabbly.muted,
+            color = MaterialTheme.grably.muted,
             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
         )
         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surface, shadowElevation = 1.dp) {
@@ -215,10 +215,10 @@ private fun SettingRow(icon: ImageVector, title: String, detail: String, onClick
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
             Spacer(Modifier.height(2.dp))
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.grabbly.muted)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.grably.muted)
         }
         if (onClick != null) {
-            Icon(GrabblyIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.grabbly.muted, modifier = Modifier.size(18.dp))
+            Icon(GrablyIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.grably.muted, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -229,9 +229,9 @@ private fun IconBubble(icon: ImageVector) {
         Modifier
             .size(36.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.grabbly.accentSoft),
+            .background(MaterialTheme.grably.accentSoft),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.grabbly.onAccentSoft, modifier = Modifier.size(18.dp))
+        Icon(icon, contentDescription = null, tint = MaterialTheme.grably.onAccentSoft, modifier = Modifier.size(18.dp))
     }
 }

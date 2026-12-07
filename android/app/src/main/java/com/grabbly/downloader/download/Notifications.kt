@@ -57,7 +57,7 @@ object Notifications {
             .build()
     }
 
-    /** "Saved to your phone": tapping it opens the file in Grabbly's player. */
+    /** "Saved to your phone": tapping it opens the file in Grably's player. */
     fun showSaved(context: Context, downloadId: Long, title: String) {
         val open = Intent(context, MainActivity::class.java)
             .putExtra(MainActivity.EXTRA_PLAY_ID, downloadId)

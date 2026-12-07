@@ -36,7 +36,7 @@ object Brand {
 
 /** Colours Material doesn't have a slot for. */
 @Immutable
-data class GrabblyColors(
+data class GrablyColors(
     val muted: Color,
     val success: Color,
     val accentSoft: Color,
@@ -44,7 +44,7 @@ data class GrabblyColors(
     val track: Color,
 )
 
-private val LightExtras = GrabblyColors(
+private val LightExtras = GrablyColors(
     muted = Color(0xFF5D6A7E),
     success = Color(0xFF0E7C55),
     accentSoft = Brand.Teal50,
@@ -52,7 +52,7 @@ private val LightExtras = GrabblyColors(
     track = Color(0xFFE3E8EE),
 )
 
-private val DarkExtras = GrabblyColors(
+private val DarkExtras = GrablyColors(
     muted = Color(0xFF8B9CB4),
     success = Brand.Teal300,
     accentSoft = Color(0x1A10B3A3),
@@ -123,7 +123,7 @@ val Inter = FontFamily(
 
 private val Base = Typography()
 
-private val GrabblyTypography = Typography(
+private val GrablyTypography = Typography(
     displaySmall = Base.displaySmall.copy(fontFamily = Outfit, fontWeight = FontWeight.Bold),
     headlineLarge = Base.headlineLarge.copy(fontFamily = Outfit, fontWeight = FontWeight.Bold),
     headlineMedium = Base.headlineMedium.copy(fontFamily = Outfit, fontWeight = FontWeight.Bold),
@@ -139,28 +139,28 @@ private val GrabblyTypography = Typography(
     labelSmall = Base.labelSmall.copy(fontFamily = Inter, fontWeight = FontWeight.Medium),
 )
 
-private val GrabblyShapes = Shapes(
+private val GrablyShapes = Shapes(
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(18.dp),
     large = RoundedCornerShape(24.dp),
     extraLarge = RoundedCornerShape(32.dp),
 )
 
-private val LocalGrabblyColors = staticCompositionLocalOf { LightExtras }
+private val LocalGrablyColors = staticCompositionLocalOf { LightExtras }
 
-/** Grabbly's extra colours: `MaterialTheme.grabbly.muted` and so on. */
-val MaterialTheme.grabbly: GrabblyColors
+/** Grably's extra colours: `MaterialTheme.grably.muted` and so on. */
+val MaterialTheme.grably: GrablyColors
     @Composable
     @ReadOnlyComposable
-    get() = LocalGrabblyColors.current
+    get() = LocalGrablyColors.current
 
 @Composable
-fun GrabblyTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalGrabblyColors provides if (darkTheme) DarkExtras else LightExtras) {
+fun GrablyTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalGrablyColors provides if (darkTheme) DarkExtras else LightExtras) {
         MaterialTheme(
             colorScheme = if (darkTheme) DarkScheme else LightScheme,
-            typography = GrabblyTypography,
-            shapes = GrabblyShapes,
+            typography = GrablyTypography,
+            shapes = GrablyShapes,
             content = content,
         )
     }

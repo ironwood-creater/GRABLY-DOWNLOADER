@@ -9,7 +9,7 @@ import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import com.grabbly.downloader.appContainer
 import com.grabbly.downloader.data.ApiException
-import com.grabbly.downloader.data.GrabblyApi
+import com.grabbly.downloader.data.GrablyApi
 import com.grabbly.downloader.data.db.DownloadStatus
 import com.grabbly.downloader.util.ContentDisposition
 import com.grabbly.downloader.util.FileNames
@@ -21,7 +21,7 @@ import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
- * Downloads one video from the Grabbly server into the phone's gallery, with a progress
+ * Downloads one video from the Grably server into the phone's gallery, with a progress
  * notification. Runs in the background and keeps going if the user leaves the app.
  */
 class DownloadWorker(appContext: Context, params: WorkerParameters) : CoroutineWorker(appContext, params) {
@@ -102,7 +102,7 @@ class DownloadWorker(appContext: Context, params: WorkerParameters) : CoroutineW
                 withContext(NonCancellable) { dao.requeueIfRunning(id) }
                 return Result.retry()
             }
-            val message = e.message ?: GrabblyApi.GENERIC_ERROR
+            val message = e.message ?: GrablyApi.GENERIC_ERROR
             withContext(NonCancellable) { dao.markFailed(id, message) }
             Notifications.showFailed(applicationContext, id, item.title, message)
             Result.failure()
@@ -110,7 +110,7 @@ class DownloadWorker(appContext: Context, params: WorkerParameters) : CoroutineW
             pending?.let { MediaStoreFiles.discard(applicationContext, it) }
             val message = when (e) {
                 is IOException -> "The download was interrupted. Check your connection and try again."
-                else -> GrabblyApi.GENERIC_ERROR
+                else -> GrablyApi.GENERIC_ERROR
             }
             withContext(NonCancellable) { dao.markFailed(id, message) }
             Notifications.showFailed(applicationContext, id, item.title, message)
@@ -138,6 +138,7 @@ class DownloadWorker(appContext: Context, params: WorkerParameters) : CoroutineW
 
     companion object {
         const val KEY_ID = "download_id"
+        /** Stays as it was when the app was "Grabbly": downloads queued before an update still carry it */
         const val TAG = "grabbly-download"
         private const val PROGRESS_INTERVAL_MS = 750L
         /** About 12 minutes of waiting in total, with the growing 20-second steps set in DownloadRepository */

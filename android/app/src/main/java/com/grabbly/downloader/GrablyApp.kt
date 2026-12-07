@@ -4,7 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.grabbly.downloader.download.Notifications
 
-class GrabblyApp : Application() {
+class GrablyApp : Application() {
     lateinit var container: AppContainer
         private set
 
@@ -17,4 +17,4 @@ class GrabblyApp : Application() {
 
 /** App-wide objects: API client, database, download queue and settings. */
 val Context.appContainer: AppContainer
-    get() = (applicationContext as GrabblyApp).container
+    get() = (applicationContext as GrablyApp).container
