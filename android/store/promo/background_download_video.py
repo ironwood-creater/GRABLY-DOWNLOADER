@@ -23,11 +23,11 @@ NAVY, TEAL, WHITE = (11, 26, 51), (44, 195, 179), (255, 255, 255)
 
 CAPTIONS = [  # from this second on
     (0.0, "1. The user pastes a video link and taps the download button"),
-    (6.6, "2. The user picks a quality. This starts the download."),
-    (10.0, "3. The download runs. Its progress is shown in the app."),
-    (16.8, "4. The user leaves the app. The download continues."),
-    (22.6, "5. A foreground service keeps the download going, with a progress notification"),
-    (36.8, "6. The file is saved to the phone and the foreground service stops"),
+    (7.0, "2. The user picks a quality. This starts the download."),
+    (11.5, "3. The download runs. Its progress is shown in the app."),
+    (19.6, "4. The user leaves the app. The download continues."),
+    (25.6, "5. A foreground service keeps the download going, with a progress notification"),
+    (38.0, "6. The file is saved to the phone and the foreground service stops"),
 ]
 
 
