@@ -91,9 +91,17 @@ Google keeps the real app signing key, so a lost upload key can be reset through
 
 ### 2. Get the bundle
 
-Run the **Android app** workflow (or push a change). Its **grably-release** artifact contains
-`app-release.aab`. Each run has a higher version code (the run number), which Play requires
-for every new upload. The run also checks Google Play's 16 KB page size rule.
+Run the **Android release** workflow from the Actions tab with a version code higher than every
+one uploaded to Play so far. It signs the bundle with the upload key, checks the signature
+against Google Play's upload certificate (`ci/play-upload-certificate.pem`), and commits
+`android/release/Grably-<version>.aab` (for Play) and `public/download/Grably-<version>.apk`
+(the test APK on the website).
+
+If the key file in the secrets is an older copy from before its certificate was renamed
+"Grabbly", the workflow puts Play's certificate back on it. A different key is refused.
+
+The **Android app** workflow also builds a bundle on every change (artifact **grably-release**,
+version code 100 + the run number), signed when the secrets are there.
 
 ### 3. Upload
 
