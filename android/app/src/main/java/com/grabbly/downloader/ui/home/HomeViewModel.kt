@@ -14,6 +14,7 @@ import com.grabbly.downloader.data.VideoInfo
 import com.grabbly.downloader.data.db.DownloadEntity
 import com.grabbly.downloader.util.QualityPicker
 import com.grabbly.downloader.util.QualityPreference
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -60,11 +62,13 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
     /** The newest finished download outside the private folder, for the "Recently downloaded" card. */
     val latestDownload: StateFlow<DownloadEntity?> = downloads.all
         .map { list -> list.firstOrNull { it.isComplete && !it.isPrivate } }
+        .flowOn(Dispatchers.Default) // off the UI thread: the list changes often while downloading
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** How many downloads are still running, for the badge on the Downloads button. */
     val activeCount: StateFlow<Int> = downloads.all
         .map { list -> list.count { it.isActive } }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     private var lookupJob: Job? = null

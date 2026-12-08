@@ -10,6 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabbly.downloader.ads.Ads
 import com.grabbly.downloader.ui.GrablyAppContent
 import com.grabbly.downloader.ui.theme.GrablyTheme
+import com.grabbly.downloader.util.RefreshRate
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
@@ -26,6 +27,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Scroll and animate at the screen's full speed: 90 or 120 Hz where the phone has it
+        RefreshRate.preferHighest(this)
         // Only handle the launch intent once, not again after rotation
         if (savedInstanceState == null) handleIntent(intent)
 

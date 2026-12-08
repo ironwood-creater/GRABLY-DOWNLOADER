@@ -6,6 +6,7 @@ import com.grabbly.downloader.data.DownloadRepository
 import com.grabbly.downloader.data.db.DownloadEntity
 import com.grabbly.downloader.data.db.DownloadStatus
 import com.grabbly.downloader.util.Format
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -72,7 +74,11 @@ class DownloadsViewModel(private val downloads: DownloadRepository, private val 
             totalCount = mine.size,
             loaded = true,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DownloadsUiState())
+    }
+        // Grouping a long list by day is done off the UI thread: the list changes every
+        // fraction of a second while something downloads, and scrolling must stay smooth
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DownloadsUiState())
 
     fun setFilter(value: DownloadFilter) {
         filter.value = value

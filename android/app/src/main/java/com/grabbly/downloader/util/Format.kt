@@ -9,6 +9,12 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 object Format {
+    // Formatters are reused: building one per row of a long Downloads list adds up
+    private val formatters = java.util.concurrent.ConcurrentHashMap<Pair<String, Locale>, DateTimeFormatter>()
+
+    private fun dateFormatter(pattern: String, locale: Locale): DateTimeFormatter =
+        formatters.getOrPut(pattern to locale) { DateTimeFormatter.ofPattern(pattern, locale) }
+
     /** 532 KB, 8.1 MB, 14 MB, 1.2 GB */
     fun size(bytes: Long): String {
         if (bytes <= 0) return "0 KB"
@@ -41,7 +47,7 @@ object Format {
         return when (date) {
             today -> "Today"
             today.minusDays(1) -> "Yesterday"
-            else -> date.format(DateTimeFormatter.ofPattern(if (date.year == today.year) "MMM d" else "MMM d, yyyy", locale))
+            else -> date.format(dateFormatter(if (date.year == today.year) "MMM d" else "MMM d, yyyy", locale))
         }
     }
 }

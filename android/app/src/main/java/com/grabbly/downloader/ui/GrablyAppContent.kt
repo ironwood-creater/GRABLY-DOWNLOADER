@@ -18,6 +18,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -151,6 +154,8 @@ fun GrablyAppContent(
     NavHost(
         navController = navController,
         startDestination = start,
+        // Test tags double as view IDs, so the benchmarks (baselineprofile/) can find the lists
+        modifier = Modifier.semantics { testTagsAsResourceId = true },
         enterTransition = { fadeIn() + slideInHorizontally { it / 8 } },
         exitTransition = { fadeOut() },
         popEnterTransition = { fadeIn() },

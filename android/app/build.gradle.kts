@@ -1,5 +1,8 @@
+import com.android.build.api.variant.BuildConfigField
+
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.baselineprofile)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
@@ -74,13 +77,7 @@ android {
     }
 
     buildTypes {
-        debug {
-            buildConfigField("String", "ADMOB_BANNER_ID", "\"$testBannerId\"")
-            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$testInterstitialId\"")
-        }
         release {
-            buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
-            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobInterstitialId\"")
             if (canSignRelease) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
@@ -101,6 +98,38 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+}
+
+// The benchmark builds the Baseline Profile plugin adds (nonMinifiedRelease, benchmarkRelease) run on the
+// CI emulator: debug-signed so they install there
+val benchmarkBuildTypes = setOf("nonMinifiedRelease", "benchmarkRelease")
+
+androidComponents {
+    onVariants { variant ->
+        // Grably's real ad units only in the release build; Google's test ones everywhere else
+        val real = variant.buildType == "release"
+        variant.buildConfigFields?.put(
+            "ADMOB_BANNER_ID",
+            BuildConfigField("String", "\"${if (real) admobBannerId else testBannerId}\"", "AdMob banner ad unit"),
+        )
+        variant.buildConfigFields?.put(
+            "ADMOB_INTERSTITIAL_ID",
+            BuildConfigField("String", "\"${if (real) admobInterstitialId else testInterstitialId}\"", "AdMob full-screen ad unit"),
+        )
+        if (variant.buildType in benchmarkBuildTypes) {
+            variant.signingConfig.setConfig(android.signingConfigs.getByName("debug"))
+        }
+    }
+}
+
+// The Baseline Profile: the code users run first and most, compiled ahead of time when the app is
+// installed, so it starts faster and scrolls without the hitches of code still being compiled.
+// Made on an emulator by the "Performance" workflow (baselineprofile/) and saved in
+// src/release/generated/baselineProfiles.
+baselineProfile {
+    saveInSrc = true
+    automaticGenerationDuringBuild = false
+    dexLayoutOptimization = true
 }
 
 ksp {
@@ -132,6 +161,8 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
     implementation(libs.ads.mobile.sdk)
+    implementation(libs.androidx.profileinstaller)
+    baselineProfile(project(":baselineprofile"))
     implementation(libs.ump)
 
     testImplementation(libs.junit)

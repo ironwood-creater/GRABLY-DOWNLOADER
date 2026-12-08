@@ -12,6 +12,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -227,7 +228,8 @@ class AppTest {
         compose.onNodeWithText("Paste several links").performClick()
         waitFor("the several links screen") { hasText("Paste links here") }
         typeLink("https://www.tiktok.com/@grably/video/1234567890\nhttps://www.instagram.com/p/Ccarousel/")
-        compose.onNodeWithText("Download all (2)").performClick()
+        // On a small screen the keyboard covers the button: scroll it into view first
+        compose.onNodeWithText("Download all (2)").performScrollTo().performClick()
         waitFor("the list to finish", 30_000) { hasText("Done: 2 added.") }
         compose.onNodeWithText("See downloads").performClick()
         waitForSaved(4) // the video, and the album's video and two photos

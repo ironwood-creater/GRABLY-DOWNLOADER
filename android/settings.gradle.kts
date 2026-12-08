@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Grably"
 include(":app")
+include(":baselineprofile")

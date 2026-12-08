@@ -44,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
@@ -155,7 +156,8 @@ fun DownloadsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier
                             .fillMaxSize()
-                            .navigationBarsPadding(),
+                            .navigationBarsPadding()
+                            .testTag("downloads-list"),
                     ) {
                         state.groups.forEach { group ->
                             item(key = "day-${group.label}", contentType = "header") {
