@@ -67,6 +67,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p ci/ads-check
           git add ci/ads-check
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Ads check screenshots from the emulator"

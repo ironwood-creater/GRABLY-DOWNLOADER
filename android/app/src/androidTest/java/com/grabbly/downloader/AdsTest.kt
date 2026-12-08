@@ -44,7 +44,7 @@ class AdsTest {
             waitFor("the ads SDK to start", 90) { Ads.ready.value }
             waitFor("the Home banner to load", 90) {
                 var loaded = false
-                scenario.onActivity { activity -> loaded = findAdView(activity.window.decorView)?.bannerAd != null }
+                scenario.onActivity { activity -> loaded = findAdView(activity.window.decorView)?.getBannerAd() != null }
                 loaded
             }
             Thread.sleep(2_000)
