@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,6 +50,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.grabbly.downloader.ads.AdBanner
+import com.grabbly.downloader.ads.Ads
 import com.grabbly.downloader.data.Platform
 import com.grabbly.downloader.data.db.DownloadEntity
 import com.grabbly.downloader.data.db.DownloadStatus
@@ -78,6 +83,7 @@ fun DownloadsScreen(
     val context = LocalContext.current
     var confirmDelete by remember { mutableStateOf<DownloadEntity?>(null) }
     val snackbar = remember { SnackbarHostState() }
+    val adsReady by Ads.ready.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel) {
         viewModel.messages.collect { snackbar.showSnackbar(it) }
@@ -132,56 +138,67 @@ fun DownloadsScreen(
                 )
             }
 
-            if (state.loaded && state.groups.isEmpty()) {
-                EmptyState(privateFolder = privateFolder, filter = state.filter, hasAny = state.totalCount > 0, onFindVideo = onFindVideo)
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .navigationBarsPadding(),
-                ) {
-                    state.groups.forEach { group ->
-                        item(key = "day-${group.label}", contentType = "header") {
-                            Text(
-                                group.label,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.grably.muted,
-                                modifier = Modifier
-                                    .animateItem()
-                                    .padding(top = 10.dp, bottom = 2.dp, start = 4.dp),
-                            )
-                        }
-                        items(group.items, key = { it.id }, contentType = { "download" }) { item ->
-                            DownloadRow(
-                                item = item,
-                                modifier = Modifier.animateItem(),
-                                onOpen = { onOpen(item) },
-                                actions = RowActions(
-                                    openWith = { SystemActions.openWith(context, item) },
-                                    share = { SystemActions.share(context, item) },
-                                    copyCaption = { item.caption?.let { copyForUser(context, "Caption", it) } },
-                                    copyHashtags = { Captions.hashtags(item.caption)?.let { copyForUser(context, "Hashtags", it) } },
-                                    moveToPrivate = { viewModel.moveToPrivate(item) },
-                                    moveToGallery = { viewModel.moveToGallery(item) },
-                                    retry = { viewModel.retry(item) },
-                                    cancel = { viewModel.cancel(item) },
-                                    remove = { viewModel.remove(item, deleteFile = false) },
-                                    delete = { confirmDelete = item },
-                                ),
-                            )
+            // A banner ad at the bottom (not in the private folder). While it shows, it sits above the
+            // navigation bar, so the list and the snackbar above it don't need that space again.
+            val bannerShown = !privateFolder && Ads.enabled && adsReady
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .then(if (bannerShown) Modifier.consumeWindowInsets(WindowInsets.navigationBars) else Modifier),
+            ) {
+                if (state.loaded && state.groups.isEmpty()) {
+                    EmptyState(privateFolder = privateFolder, filter = state.filter, hasAny = state.totalCount > 0, onFindVideo = onFindVideo)
+                } else {
+                    LazyColumn(
+                        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .navigationBarsPadding(),
+                    ) {
+                        state.groups.forEach { group ->
+                            item(key = "day-${group.label}", contentType = "header") {
+                                Text(
+                                    group.label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.grably.muted,
+                                    modifier = Modifier
+                                        .animateItem()
+                                        .padding(top = 10.dp, bottom = 2.dp, start = 4.dp),
+                                )
+                            }
+                            items(group.items, key = { it.id }, contentType = { "download" }) { item ->
+                                DownloadRow(
+                                    item = item,
+                                    modifier = Modifier.animateItem(),
+                                    onOpen = { onOpen(item) },
+                                    actions = RowActions(
+                                        openWith = { SystemActions.openWith(context, item) },
+                                        share = { SystemActions.share(context, item) },
+                                        copyCaption = { item.caption?.let { copyForUser(context, "Caption", it) } },
+                                        copyHashtags = { Captions.hashtags(item.caption)?.let { copyForUser(context, "Hashtags", it) } },
+                                        moveToPrivate = { viewModel.moveToPrivate(item) },
+                                        moveToGallery = { viewModel.moveToGallery(item) },
+                                        retry = { viewModel.retry(item) },
+                                        cancel = { viewModel.cancel(item) },
+                                        remove = { viewModel.remove(item, deleteFile = false) },
+                                        delete = { confirmDelete = item },
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
+                SnackbarHost(
+                    snackbar,
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .navigationBarsPadding(),
+                )
             }
+            if (bannerShown) AdBanner(Modifier.navigationBarsPadding())
         }
-        SnackbarHost(
-            snackbar,
-            Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding(),
-        )
     }
 
     confirmDelete?.let { item ->

@@ -9,6 +9,9 @@
     <!-- Downloads keep running in the background with a notification -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- WorkManager puts unfinished downloads back in the queue after the phone restarts. The ads SDK's
+         manifest removes this permission, so it's declared here to keep it. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Unlock the private folder with the phone's fingerprint, face or PIN (Grably never sees them) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
@@ -50,6 +53,11 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- Google AdMob app ID, set in app/build.gradle.kts. Google's consent message (UMP) reads it from here. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
 
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

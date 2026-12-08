@@ -3,6 +3,7 @@ package com.grabbly.downloader.ui.home
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -72,6 +74,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.grabbly.downloader.ads.AdBanner
+import com.grabbly.downloader.ads.Ads
 import com.grabbly.downloader.data.Platform
 import com.grabbly.downloader.data.db.DownloadEntity
 import com.grabbly.downloader.ui.components.GrablyMark
@@ -99,6 +103,7 @@ fun HomeScreen(
     val focusManager = LocalFocusManager.current
     val snackbar = remember { SnackbarHostState() }
     val openDownloads by rememberUpdatedState(onOpenDownloads)
+    val activity = LocalActivity.current
 
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
@@ -112,6 +117,9 @@ fun HomeScreen(
                     ) {
                         viewModel.askedForNotifications = true
                         notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else if (event.byUser) {
+                        // Now and then a full-screen ad (never over the notification question)
+                        activity?.let { Ads.onDownloadStarted(it) }
                     }
                     val result = snackbar.showSnackbar(
                         message = if (event.count > 1) "Downloading ${event.count} files from “${event.title}”" else "Downloading “${event.title}”",
@@ -140,6 +148,7 @@ fun HomeScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = { AdBanner(Modifier.navigationBarsPadding()) },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         Column(

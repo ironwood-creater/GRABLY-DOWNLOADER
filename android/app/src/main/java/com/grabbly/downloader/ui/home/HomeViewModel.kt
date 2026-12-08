@@ -39,7 +39,8 @@ data class HomeUiState(
 )
 
 sealed interface HomeEvent {
-    data class DownloadStarted(val title: String, val count: Int = 1) : HomeEvent
+    /** [byUser] is false when Grably started it by itself (a copied or shared link) */
+    data class DownloadStarted(val title: String, val count: Int = 1, val byUser: Boolean = true) : HomeEvent
 }
 
 class HomeViewModel(container: AppContainer) : ViewModel() {
@@ -148,11 +149,11 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
                 val automatic = copied && settings.autoDownload.value
                 when {
                     items.all { it.options.isEmpty() } -> fail("This video can't be downloaded. It may be private or removed.")
-                    video.hasSeveral -> if (automatic) startItems(video, items) else show(video)
+                    video.hasSeveral -> if (automatic) startItems(video, items, byUser = false) else show(video)
                     else -> {
                         val item = items.first()
                         val option = QualityPicker.pick(item.options, settings.quality.value, canAsk = !automatic)
-                        if (option == null) show(video) else startOne(video, option, item)
+                        if (option == null) show(video) else startOne(video, option, item, byUser = !copied)
                     }
                 }
             } catch (e: ApiException) {
@@ -181,22 +182,22 @@ class HomeViewModel(container: AppContainer) : ViewModel() {
         _state.update { it.copy(loading = false, message = null, video = video) }
     }
 
-    private fun startOne(video: VideoInfo, option: DownloadOption, item: MediaItem) {
+    private fun startOne(video: VideoInfo, option: DownloadOption, item: MediaItem, byUser: Boolean = true) {
         resetAfterStart()
         viewModelScope.launch {
             downloads.start(video, option, item)
-            _events.send(HomeEvent.DownloadStarted(video.title))
+            _events.send(HomeEvent.DownloadStarted(video.title, byUser = byUser))
         }
     }
 
-    private fun startItems(video: VideoInfo, selected: List<MediaItem>) {
+    private fun startItems(video: VideoInfo, selected: List<MediaItem>, byUser: Boolean = true) {
         val preference = settings.quality.value
         val picks = selected.mapNotNull { item -> QualityPicker.pick(item.options, preference, canAsk = false)?.let { item to it } }
         if (picks.isEmpty()) return fail("Nothing in this post can be downloaded.")
         resetAfterStart()
         viewModelScope.launch {
             picks.forEach { (item, option) -> downloads.start(video, option, item) }
-            _events.send(HomeEvent.DownloadStarted(video.title, picks.size))
+            _events.send(HomeEvent.DownloadStarted(video.title, picks.size, byUser))
         }
     }
 

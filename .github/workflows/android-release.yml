@@ -9,13 +9,13 @@ on:
   workflow_dispatch:
     inputs:
       version_code:
-        description: "Version code (higher than every upload so far; 22 was 1.3.0)"
+        description: "Version code (higher than every upload so far; 24 was 1.3.1)"
         required: true
-        default: "24"
+        default: "25"
       version_name:
         description: "Version name"
         required: true
-        default: "1.3.1"
+        default: "1.4.0"
 
 permissions:
   contents: write
@@ -32,8 +32,8 @@ jobs:
       run:
         working-directory: android
     env:
-      VERSION_CODE: ${{ inputs.version_code || '24' }}
-      VERSION_NAME: ${{ inputs.version_name || '1.3.1' }}
+      VERSION_CODE: ${{ inputs.version_code || '25' }}
+      VERSION_NAME: ${{ inputs.version_name || '1.4.0' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -43,6 +43,17 @@ jobs:
           java-version: "21"
 
       - uses: gradle/actions/setup-gradle@v6
+
+      - name: Check the AdMob IDs
+        # A Play release with Google's test IDs would only ever show test ads
+        run: |
+          for name in admobAppId admobBannerId admobInterstitialId; do
+            value=$(sed -n "s/^grably\.$name=//p" gradle.properties | tr -d '[:space:]')
+            case "$value" in
+              ""|ca-app-pub-3940256099942544*) echo "::error::Set grably.$name in android/gradle.properties to Grably's own AdMob ID"; exit 1 ;;
+            esac
+            echo "grably.$name = $value"
+          done
 
       - name: Use the Google Play upload key
         # The secrets can be named GRABLY_UPLOAD_… or, as when the app was called Grabbly, GRABBLY_UPLOAD_…
@@ -75,6 +86,15 @@ jobs:
           grep -qi "SHA-256 digest: $(echo "$expected" | tr -d ':' | tr 'A-F' 'a-f')" "$RUNNER_TEMP/apk-certs.txt" \
             || { echo "::error::The APK isn't signed with the upload key"; exit 1; }
           echo "Bundle and APK are signed with the upload key Google Play knows ($expected)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check the AdMob app ID inside the APK
+        run: |
+          expected=$(sed -n 's/^grably\.admobAppId=//p' gradle.properties | tr -d '[:space:]')
+          aapt2=$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          "$aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -A2 'com.google.android.gms.ads.APPLICATION_ID' | grep -q "$expected" \
+            || { echo "::error::The APK doesn't carry the AdMob app ID $expected"; exit 1; }
+          echo "AdMob app ID in the APK: $expected" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit the release
         run: |

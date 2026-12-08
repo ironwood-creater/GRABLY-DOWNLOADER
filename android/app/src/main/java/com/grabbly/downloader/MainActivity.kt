@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.grabbly.downloader.ads.Ads
 import com.grabbly.downloader.ui.GrablyAppContent
 import com.grabbly.downloader.ui.theme.GrablyTheme
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +45,8 @@ class MainActivity : ComponentActivity() {
                 )
             }
         }
+        // Google's ad consent message where the law asks for it, then the ads start (see Ads)
+        Ads.gatherConsent(this)
     }
 
     override fun onNewIntent(intent: Intent) {

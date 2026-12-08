@@ -13,7 +13,25 @@ val apiBaseUrl: String = (findProperty("grably.apiBaseUrl") as String?).orEmpty(
 
 // Google Play needs a higher versionCode for every upload: CI passes the run number.
 val appVersionCode = (findProperty("grably.versionCode") as String?)?.toIntOrNull() ?: 1
-val appVersionName = (findProperty("grably.versionName") as String?)?.ifBlank { null } ?: "1.3.1"
+val appVersionName = (findProperty("grably.versionName") as String?)?.ifBlank { null } ?: "1.4.0"
+
+// Google AdMob. The IDs come from gradle.properties (grably.admobAppId, grably.admobBannerId and
+// grably.admobInterstitialId) or -P...; until they are set, Google's sample IDs are used, which only ever
+// show test ads. Debug builds always use the test ad units: tapping real ads while testing can get the
+// AdMob account suspended. -Pgrably.ads=off leaves the ads out (the CI device tests and store screenshots).
+val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val testBannerId = "ca-app-pub-3940256099942544/9214589741"
+val testInterstitialId = "ca-app-pub-3940256099942544/1033173712"
+fun property(name: String): String? = (findProperty(name) as String?)?.trim()?.ifEmpty { null }
+fun admobId(name: String, test: String, pattern: Regex): String {
+    val value = property(name) ?: return test
+    require(pattern.matches(value)) { "$name should look like ${test.replace(Regex("[0-9]"), "0")}, not \"$value\"" }
+    return value
+}
+val adsEnabled = property("grably.ads") != "off"
+val admobAppId = admobId("grably.admobAppId", testAdmobAppId, Regex("ca-app-pub-[0-9]{16}~[0-9]{10}"))
+val admobBannerId = admobId("grably.admobBannerId", testBannerId, Regex("ca-app-pub-[0-9]{16}/[0-9]{10}"))
+val admobInterstitialId = admobId("grably.admobInterstitialId", testInterstitialId, Regex("ca-app-pub-[0-9]{16}/[0-9]{10}"))
 
 // Upload key for Google Play, from environment variables (GitHub secrets in CI) or gradle properties.
 // Without it, release builds are unsigned and have to be signed before uploading.
@@ -38,6 +56,9 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        buildConfigField("boolean", "ADS_ENABLED", "$adsEnabled")
+        buildConfigField("String", "ADMOB_APP_ID", "\"$admobAppId\"")
+        manifestPlaceholders["admobAppId"] = admobAppId
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -53,7 +74,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"$testBannerId\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$testInterstitialId\"")
+        }
         release {
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"$admobBannerId\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobInterstitialId\"")
             if (canSignRelease) signingConfig = signingConfigs.getByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
@@ -104,6 +131,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+    implementation(libs.ads.mobile.sdk)
+    implementation(libs.ump)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

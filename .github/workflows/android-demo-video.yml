@@ -49,7 +49,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Build the app and its device tests
-        run: ./gradlew assembleDebug assembleDebugAndroidTest -Pgrably.apiBaseUrl="$FAKE_SERVER"
+        run: ./gradlew assembleDebug assembleDebugAndroidTest -Pgrably.apiBaseUrl="$FAKE_SERVER" -Pgrably.ads=off
 
       - name: Record the video
         uses: reactivecircus/android-emulator-runner@v2
@@ -62,7 +62,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           working-directory: android
           script: |
-            ./gradlew connectedDebugAndroidTest -Pgrably.apiBaseUrl="$FAKE_SERVER" -Pandroid.testInstrumentationRunnerArguments.class=com.grabbly.downloader.DemoVideoTest || (adb logcat -d -t 200 '*:E' ; find app/build/outputs/androidTest-results -name '*.xml' -exec grep -h -B1 -A60 '<failure' {} + | head -120 ; echo "The test failed; keeping whatever was recorded")
+            ./gradlew connectedDebugAndroidTest -Pgrably.apiBaseUrl="$FAKE_SERVER" -Pgrably.ads=off -Pandroid.testInstrumentationRunnerArguments.class=com.grabbly.downloader.DemoVideoTest || (adb logcat -d -t 200 '*:E' ; find app/build/outputs/androidTest-results -name '*.xml' -exec grep -h -B1 -A60 '<failure' {} + | head -120 ; echo "The test failed; keeping whatever was recorded")
             adb shell ls -la /data/local/tmp/grably-demo/
             adb pull /data/local/tmp/grably-demo/background-download.mp4 store/promo/background-download-raw.mp4
             ls -la store/promo

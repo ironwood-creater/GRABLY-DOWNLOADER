@@ -47,7 +47,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Build the app and its device tests
-        run: ./gradlew assembleDebug assembleDebugAndroidTest -Pgrably.apiBaseUrl="$FAKE_SERVER"
+        run: ./gradlew assembleDebug assembleDebugAndroidTest -Pgrably.apiBaseUrl="$FAKE_SERVER" -Pgrably.ads=off
 
       - name: Take the screenshots
         uses: reactivecircus/android-emulator-runner@v2
@@ -60,7 +60,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           working-directory: android
           script: |
-            ./gradlew connectedDebugAndroidTest -Pgrably.apiBaseUrl="$FAKE_SERVER" -Pandroid.testInstrumentationRunnerArguments.class=com.grabbly.downloader.ScreenshotTest || (adb logcat -d -t 300 '*:E' ; exit 1)
+            ./gradlew connectedDebugAndroidTest -Pgrably.apiBaseUrl="$FAKE_SERVER" -Pgrably.ads=off -Pandroid.testInstrumentationRunnerArguments.class=com.grabbly.downloader.ScreenshotTest || (adb logcat -d -t 300 '*:E' ; exit 1)
             mkdir -p store/screenshots/raw
             adb pull /data/local/tmp/grably-shots/. store/screenshots/raw/
             ls -la store/screenshots/raw

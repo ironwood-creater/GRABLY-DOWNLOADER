@@ -1,5 +1,6 @@
 package com.grabbly.downloader.ui.settings
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabbly.downloader.BuildConfig
+import com.grabbly.downloader.ads.Ads
 import com.grabbly.downloader.ui.icons.GrablyIcons
 import com.grabbly.downloader.ui.theme.grably
 import com.grabbly.downloader.util.QualityPreference
@@ -59,6 +61,8 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onOpenPrivate: () -> 
     val context = LocalContext.current
     var choosingQuality by remember { mutableStateOf(false) }
     val site = BuildConfig.API_BASE_URL.takeIf { it.startsWith("https://") } ?: WEBSITE
+    val activity = LocalActivity.current
+    val adPrivacyChoices by Ads.privacyOptionsRequired.collectAsStateWithLifecycle()
 
     Column(
         Modifier
@@ -135,9 +139,15 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onOpenPrivate: () -> 
             }
 
             Section("About") {
-                SettingRow(icon = GrablyIcons.Shield, title = "Privacy policy", detail = "What Grably does with the links you paste", onClick = {
+                SettingRow(icon = GrablyIcons.Shield, title = "Privacy policy", detail = "What Grably does with the links you paste, and about ads", onClick = {
                     SystemActions.openWebsite(context, "$site/privacy")
                 })
+                // Shown where the law asks for it (the EEA, the UK, Switzerland…): change the ad consent
+                if (adPrivacyChoices && activity != null) {
+                    SettingRow(icon = GrablyIcons.Shield, title = "Ad privacy choices", detail = "Choose how Google may use your data for ads", onClick = {
+                        Ads.showPrivacyOptions(activity)
+                    })
+                }
                 SettingRow(icon = GrablyIcons.Link, title = "Grably website", detail = "Download videos on your computer too", onClick = {
                     SystemActions.openWebsite(context, site)
                 })
