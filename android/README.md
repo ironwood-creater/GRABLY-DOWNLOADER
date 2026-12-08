@@ -18,6 +18,7 @@ must be running and the app must know its address.
 - Downloads keep going in the background with a progress notification, and files are saved to
   `Movies/Grably` (videos) or `Music/Grably` (sound). No storage permission is needed.
 - Light and dark mode in Grably's teal on navy, with the website's fonts (Outfit and Inter).
+- **Ads** from Google AdMob (see [Ads](#ads-google-admob)).
 
 Built with Kotlin and Jetpack Compose. Android 10 or newer.
 
@@ -51,10 +52,46 @@ cd android
 On the emulator, a server running on your computer is reachable at `http://10.0.2.2:8000`
 (plain HTTP is allowed for that address in debug builds only).
 
+## Ads (Google AdMob)
+
+From version 1.4.0 the app shows Google AdMob ads (Google's "GMA Next-Gen SDK", code in
+`app/src/main/java/.../ads/`):
+
+- A banner as wide as the screen at the bottom of **Home** and **Downloads**. None in the private
+  folder, the player, Settings or the welcome screen.
+- Now and then a **full-screen ad** after the user starts a download: never the first one after
+  the app opens, at most once every three minutes, never right after an automatic download (a
+  copied or shared link) and never over the notification question.
+- **Consent**: at launch the app asks Google's consent service (UMP) whether a consent message is
+  needed, shows it if so (the EEA, the UK, Switzerland…), and requests ads only once consent
+  allows. **Settings → Ad privacy choices** appears where the law requires a way to change it.
+
+**The IDs** are in `gradle.properties`: `grably.admobAppId` (`ca-app-pub-…~…`, from AdMob → Apps
+→ App settings), `grably.admobBannerId` and `grably.admobInterstitialId` (`ca-app-pub-…/…`, from
+Apps → Ad units). They aren't secret: they ship inside the app. While they're empty, the build
+uses Google's sample IDs, which only show test ads. **Debug builds always use the test ad
+units**, because tapping real ads while testing can get an AdMob account suspended. The Android
+release workflow refuses to build with empty or sample IDs. `-Pgrably.ads=off` builds the app
+without ads (the device tests, store screenshots and demo video use it).
+
+**In AdMob**, besides the app and its two ad units (one Banner, one Interstitial):
+
+- **Privacy & messaging → European regulations**: create and publish a GDPR message for the
+  app, or users in the EEA and the UK get no ads at all. Add **US state regulations** too if you
+  want the opt-out message for US states.
+- **app-ads.txt**: AdMob checks `https://grably-downloader-server.vercel.app/app-ads.txt` (the
+  website in the Play listing). It holds `google.com, pub-…, DIRECT, f08c47fec0942fa0` with your
+  publisher ID (`public/app-ads.txt`).
+- **Blocking controls**: it's worth setting the maximum ad content rating to T (teen) or lower.
+
+**Ads check**: the **Ads check** workflow runs `AdsTest.kt` on an emulator with Google's test
+ads (the banner loads and a full-screen ad shows) and commits the screenshots to `ci/ads-check/`.
+
 ## Publish on Google Play
 
-Everything for the store listing (texts, the data safety answers, the foreground service
-declaration, icon, feature graphic and 8 screenshots) is in [`store/`](store/LISTING.md).
+Everything for the store listing (texts, the ads, advertising ID and data safety answers, the
+foreground service declaration, icon, feature graphic and 8 screenshots) is in
+[`store/`](store/LISTING.md).
 
 ### 1. Add the upload key to GitHub (once)
 

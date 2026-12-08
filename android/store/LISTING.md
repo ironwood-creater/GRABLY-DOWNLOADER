@@ -18,7 +18,16 @@ the store's web address (play.google.com/store/apps/details?id=com.grabbly.downl
 
 ## Release notes ("What's new")
 
-For version 1.3.1 (the rename back to Grably), 500 characters max:
+For version 1.4.0 (ads), 500 characters max:
+
+```
+Grably stays free thanks to ads from Google.
+• A small banner at the bottom of Home and Downloads
+• Now and then a full-screen ad after you start a download, never more than once every few minutes
+• In the EEA and the UK, you choose how Google may use your data for ads, and can change it in Settings → Ad privacy choices
+```
+
+For version 1.3.1 (the rename back to Grably):
 
 ```
 Grabbly is now Grably! Same app, new name.
@@ -99,7 +108,12 @@ Grably is an independent app and isn't affiliated with, endorsed by or sponsored
 
 ## App content (Policy section in Play Console)
 
-- **Ads:** No, the app doesn't contain ads.
+- **Ads:** **Yes, my app contains ads** (from version 1.4.0, Google AdMob). Play then shows
+  "Contains ads" on the listing.
+- **Advertising ID:** **Yes**, the app uses an advertising ID (the AdMob SDK adds the
+  `com.google.android.gms.permission.AD_ID` permission). Purposes: tick **Advertising or
+  marketing**, **Analytics** and **Fraud prevention, security, and compliance**. Play blocks the
+  release if this answer is still No.
 - **App access:** All functionality is available without special access (no login).
 - **Content rating:** fill in the questionnaire as a utility app. No violence, sexual content,
   gambling or user-to-user communication. Users can't share content with each other in the app.
@@ -112,18 +126,27 @@ Grably is an independent app and isn't affiliated with, endorsed by or sponsored
 
 ### Data safety form
 
-The app has no analytics, no ads SDK and no account. What leaves the phone is the video link
-the user enters, sent to the Grably server to look up and download the video.
+The app has no analytics of its own and no account. What leaves the phone is the video link the
+user enters (sent to the Grably server to look up and download the video) and, from version 1.4.0,
+what Google's ads SDK (AdMob) collects. Google lists the SDK's data in "Google Mobile Ads SDK:
+Google Play data disclosure" (developers.google.com/admob/android/privacy/play-data-disclosure);
+the answers below follow it. Update the form before sending 1.4.0 for review.
 
 - Does your app collect or share any of the required user data types? **Yes**
-- Is all of the user data collected by your app encrypted in transit? **Yes** (HTTPS)
+- Is all of the user data collected by your app encrypted in transit? **Yes** (HTTPS and TLS)
 - Do you provide a way for users to request that their data is deleted? **No** (nothing is
-  stored on the server; the download list is only on the phone and can be cleared in the app)
-- Data type: **App activity → Other user-generated content** (the video links)
-  - Collected: **Yes**. Shared: **No**.
-  - Processed ephemerally: **Yes** (links aren't stored)
-  - Required or optional: **Required** (the app can't work without it)
-  - Purpose: **App functionality**
+  stored on the Grably server; the download list is only on the phone and can be cleared in the
+  app; the advertising ID can be reset or deleted in the phone's settings)
+
+| Data type | Collected | Shared | Processed ephemerally | Required? | Purposes |
+|---|---|---|---|---|---|
+| App activity → **Other user-generated content** (the video links) | Yes | No | Yes | Required | App functionality |
+| Location → **Approximate location** (from the IP address, by the ads SDK) | Yes | Yes | No | Required | Advertising or marketing; Analytics; Fraud prevention, security, and compliance |
+| App activity → **App interactions** (ad views and taps, app launches, by the ads SDK) | Yes | Yes | No | Required | Advertising or marketing; Analytics; Fraud prevention, security, and compliance |
+| App info and performance → **Crash logs** and **Diagnostics** (by the ads SDK) | Yes | Yes | No | Required | Analytics; Fraud prevention, security, and compliance |
+| Device or other IDs → **Device or other IDs** (advertising ID, app set ID) | Yes | Yes | No | Required | Advertising or marketing; Analytics; Fraud prevention, security, and compliance |
+
+"Shared" is Yes for the ads data because it goes to Google as a third party for advertising.
 
 ### Foreground service declaration
 
@@ -171,6 +194,8 @@ warning doesn't block a release and can be ignored.
 | Notifications | Download progress and "saved" messages (asked on the first download) |
 | Foreground service (data sync) | Keep a download going in the background |
 | Wake lock, run at startup | Added by Android's WorkManager library, so queued downloads resume after a restart |
+| Advertising ID (`AD_ID`) | Added by Google's ads SDK (AdMob) to choose and measure ads; users can reset or delete the ID in the phone's settings |
+| Basic phone state (`READ_BASIC_PHONE_STATE`) | Added by Google's ads SDK; a normal permission with no prompt (no phone number or call access) |
 | Biometric (fingerprint or face) | Opens the private folder with the phone's own screen lock; Grably never sees it |
 
 No storage, camera, location, contacts or "all apps" permissions.
