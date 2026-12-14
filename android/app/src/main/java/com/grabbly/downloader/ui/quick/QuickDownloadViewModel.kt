@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** What the quick download popup shows. */
 sealed interface QuickState {
@@ -122,8 +123,10 @@ class QuickDownloadViewModel(container: AppContainer) : ViewModel() {
     private fun start(video: VideoInfo, picks: List<Pair<MediaItem, DownloadOption>>) {
         _state.value = QuickState.Started(video.title, picks.size)
         // Not cancelled when the popup closes straight away: the download is queued either way
-        viewModelScope.launch(NonCancellable) {
-            picks.forEach { (item, option) -> downloads.start(video, option, item) }
+        viewModelScope.launch {
+            withContext(NonCancellable) {
+                picks.forEach { (item, option) -> downloads.start(video, option, item) }
+            }
         }
     }
 

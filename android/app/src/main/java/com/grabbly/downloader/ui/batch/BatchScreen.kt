@@ -72,66 +72,72 @@ fun BatchScreen(viewModel: BatchViewModel, onBack: () -> Unit, onOpenDownloads: 
         }
 
         if (state.rows.isEmpty()) {
+            val found = state.found
+            // The box scrolls; "Download all" stays pinned at the bottom, just above the keyboard
             Column(
                 Modifier
                     .fillMaxSize()
-                    .imePadding()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                    .imePadding(),
             ) {
-                Text(
-                    "Paste links from TikTok, Instagram, Facebook, X, Pinterest, Twitch or Tumblr, one per line. " +
-                        "Grably downloads them one after another.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.grably.muted,
-                )
-                Spacer(Modifier.height(14.dp))
-                OutlinedTextField(
-                    value = state.text,
-                    onValueChange = viewModel::onTextChange,
-                    placeholder = { Text("Paste links here") },
-                    minLines = 6,
-                    maxLines = 12,
-                    shape = MaterialTheme.shapes.medium,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { viewModel.paste(SystemActions.readClipboard(context)) }) {
-                        Icon(GrablyIcons.Clipboard, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Paste")
+                Column(
+                    Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        "Paste links from TikTok, Instagram, Facebook, X, Pinterest, Twitch or Tumblr, one per line. " +
+                            "Grably downloads them one after another.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.grably.muted,
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    OutlinedTextField(
+                        value = state.text,
+                        onValueChange = viewModel::onTextChange,
+                        placeholder = { Text("Paste links here") },
+                        minLines = 6,
+                        maxLines = 12,
+                        shape = MaterialTheme.shapes.medium,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { viewModel.paste(SystemActions.readClipboard(context)) }) {
+                            Icon(GrablyIcons.Clipboard, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Paste")
+                        }
+                        if (state.text.isNotEmpty()) {
+                            TextButton(onClick = viewModel::clearText) { Text("Clear") }
+                        }
                     }
-                    if (state.text.isNotEmpty()) {
-                        TextButton(onClick = viewModel::clearText) { Text("Clear") }
+                    val summary = state.message ?: buildString {
+                        val count = found.supported.size
+                        append(if (count == 1) "1 link found." else "$count links found.")
+                        if (found.unsupported > 0) {
+                            append(if (found.unsupported == 1) " 1 link from another site will be skipped." else " ${found.unsupported} links from other sites will be skipped.")
+                        }
+                        if (found.tooMany) append(" Only the first ${LinkDetector.MAX_LINKS} are used.")
                     }
-                }
-                val found = state.found
-                val summary = state.message ?: buildString {
-                    val count = found.supported.size
-                    append(if (count == 1) "1 link found." else "$count links found.")
-                    if (found.unsupported > 0) {
-                        append(if (found.unsupported == 1) " 1 link from another site will be skipped." else " ${found.unsupported} links from other sites will be skipped.")
+                    if (state.text.isNotBlank() || state.message != null) {
+                        Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground)
+                        Spacer(Modifier.height(4.dp))
                     }
-                    if (found.tooMany) append(" Only the first ${LinkDetector.MAX_LINKS} are used.")
+                    Text(
+                        "Videos are saved in " + when (quality) {
+                            QualityPreference.Ask, QualityPreference.Best -> "the best quality available"
+                            QualityPreference.Audio -> "sound only (MP3)"
+                            else -> "${quality.label} or the closest"
+                        } + ". You can change this in Settings.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.grably.muted,
+                    )
                 }
-                if (state.text.isNotBlank() || state.message != null) {
-                    Text(summary, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onBackground)
-                    Spacer(Modifier.height(4.dp))
-                }
-                Text(
-                    "Videos are saved in " + when (quality) {
-                        QualityPreference.Ask, QualityPreference.Best -> "the best quality available"
-                        QualityPreference.Audio -> "sound only (MP3)"
-                        else -> "${quality.label} or the closest"
-                    } + ". You can change this in Settings.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.grably.muted,
-                )
-                Spacer(Modifier.height(18.dp))
                 Button(
                     onClick = viewModel::start,
                     enabled = found.supported.isNotEmpty(),
@@ -140,6 +146,8 @@ fun BatchScreen(viewModel: BatchViewModel, onBack: () -> Unit, onOpenDownloads: 
                         contentColor = MaterialTheme.colorScheme.onPrimary,
                     ),
                     modifier = Modifier
+                        .navigationBarsPadding()
+                        .padding(horizontal = 20.dp, vertical = 12.dp)
                         .fillMaxWidth()
                         .height(52.dp),
                 ) {

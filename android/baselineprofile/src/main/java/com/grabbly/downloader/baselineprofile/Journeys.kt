@@ -7,6 +7,7 @@ import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
+import java.io.ByteArrayOutputStream
 
 /** The app under test (its ID keeps the double b, see app/build.gradle.kts) */
 const val PACKAGE = "com.grabbly.downloader"
@@ -34,7 +35,7 @@ object Journeys {
             if (device.wait(Until.hasObject(By.res("home")), 3_000)) return
             device.pressBack()
         }
-        error("Home didn't open")
+        error("Home didn't open. On screen: ${onScreen()}")
     }
 
     /** Scrolls Home down and back up. */
@@ -50,9 +51,9 @@ object Journeys {
      * links", like a user saving a batch. Ends on Downloads with the list showing.
      */
     fun MacrobenchmarkScope.openFilledDownloads(): UiObject2 {
-        device.findObject(By.res("downloads-list"))?.let { return it }
+        downloadsList(0)?.let { return it }
         openDownloads()
-        device.findObject(By.res("downloads-list"))?.let { return it }
+        downloadsList(3_000)?.let { return it }
 
         device.pressBack()
         device.wait(Until.findObject(By.text("Paste several links")), TIMEOUT).click()
@@ -72,20 +73,35 @@ object Journeys {
         device.findObject(By.text("See downloads")).click()
         // Let the downloads (a few hundred KB each from the stand-in server) finish
         Thread.sleep(15_000)
-        return device.wait(Until.findObject(By.res("downloads-list")), TIMEOUT)
-            ?: error("The Downloads list didn't show")
+        return downloadsList(TIMEOUT) ?: error("The Downloads list didn't show. On screen: ${onScreen()}")
+    }
+
+    /** The Downloads list: by its test tag, or else the screen's scrolling view. */
+    private fun MacrobenchmarkScope.downloadsList(timeout: Long): UiObject2? =
+        device.wait(Until.findObject(By.res("downloads-list")), timeout)
+            ?: device.findObject(By.res(PACKAGE, "downloads-list"))
+            ?: device.takeIf { it.hasObject(By.text("Complete")) }?.findObject(By.scrollable(true)) // the All / Complete / Failed tabs
+
+    /** The texts, descriptions and IDs on screen, for error messages. */
+    private fun MacrobenchmarkScope.onScreen(): String {
+        val dump = ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }.toString()
+        return Regex("""(?:text|resource-id|content-desc)="([^"]+)"""")
+            .findAll(dump)
+            .map { it.groupValues[1] }
+            .distinct()
+            .take(80)
+            .joinToString(" | ")
     }
 
     private fun MacrobenchmarkScope.openDownloads() {
         device.wait(Until.findObject(By.desc("Downloads")), TIMEOUT).click()
         // The list, or the "No downloads yet" message when it's empty
         device.wait(Until.hasObject(By.text("Downloads")), TIMEOUT)
-        device.wait(Until.hasObject(By.res("downloads-list")), 3_000)
     }
 
     /** Flings the Downloads list to the end and back. */
     fun MacrobenchmarkScope.scrollDownloads(list: UiObject2? = null) {
-        val target = list ?: device.wait(Until.findObject(By.res("downloads-list")), TIMEOUT) ?: return
+        val target = list ?: downloadsList(TIMEOUT) ?: return
         target.setGestureMarginPercentage(0.2f)
         repeat(2) { target.fling(Direction.DOWN) }
         repeat(2) { target.fling(Direction.UP) }

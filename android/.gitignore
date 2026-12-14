@@ -10,4 +10,6 @@ captures/
 
 # Release bundles are signed outside the repository
 release/
+# …but not the release Baseline Profile, made by the Performance workflow
+!/app/src/release/
 *.aab

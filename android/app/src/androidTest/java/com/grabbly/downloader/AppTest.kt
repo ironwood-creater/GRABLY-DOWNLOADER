@@ -12,9 +12,11 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.grabbly.downloader.data.DownloadRepository
@@ -88,6 +90,18 @@ class AppTest {
 
     private fun waitForSaved(count: Int, timeoutMs: Long = 60_000) {
         compose.waitUntil(timeoutMs) { compose.onAllNodes(hasText("Saved")).fetchSemanticsNodes().size == count }
+    }
+
+    /** Closes the keyboard and waits until it's gone. */
+    private fun hideKeyboard() {
+        val scenario = compose.activityRule.scenario
+        scenario.onActivity { WindowCompat.getInsetsController(it.window, it.window.decorView).hide(WindowInsetsCompat.Type.ime()) }
+        compose.waitUntil(5_000) {
+            var showing = true
+            scenario.onActivity { showing = ViewCompat.getRootWindowInsets(it.window.decorView)?.isVisible(WindowInsetsCompat.Type.ime()) == true }
+            !showing
+        }
+        compose.waitForIdle()
     }
 
     private fun typeLink(text: String) {
@@ -228,8 +242,9 @@ class AppTest {
         compose.onNodeWithText("Paste several links").performClick()
         waitFor("the several links screen") { hasText("Paste links here") }
         typeLink("https://www.tiktok.com/@grably/video/1234567890\nhttps://www.instagram.com/p/Ccarousel/")
-        // On a small screen the keyboard covers the button: scroll it into view first
-        compose.onNodeWithText("Download all (2)").performScrollTo().performClick()
+        // Tap once the keyboard has finished closing, not while the button moves with it
+        hideKeyboard()
+        compose.onNodeWithText("Download all (2)").performClick()
         waitFor("the list to finish", 30_000) { hasText("Done: 2 added.") }
         compose.onNodeWithText("See downloads").performClick()
         waitForSaved(4) // the video, and the album's video and two photos
