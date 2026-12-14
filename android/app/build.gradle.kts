@@ -62,6 +62,8 @@ android {
         buildConfigField("boolean", "ADS_ENABLED", "$adsEnabled")
         buildConfigField("String", "ADMOB_APP_ID", "\"$admobAppId\"")
         manifestPlaceholders["admobAppId"] = admobAppId
+        // HTTPS only; debug and benchmark builds also allow the local test server (see onVariants below)
+        manifestPlaceholders["networkSecurityConfig"] = "@xml/network_security_default"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -119,6 +121,9 @@ androidComponents {
         if (variant.buildType in benchmarkBuildTypes) {
             variant.signingConfig.setConfig(android.signingConfigs.getByName("debug"))
         }
+        // Plain HTTP to 10.0.2.2 for the emulator tests, in every build but the real release. Set here
+        // because the benchmark build types (made by the Baseline Profile plugin) skip src/<buildType>.
+        if (!real) variant.manifestPlaceholders.put("networkSecurityConfig", "@xml/network_security_local_server")
     }
 }
 

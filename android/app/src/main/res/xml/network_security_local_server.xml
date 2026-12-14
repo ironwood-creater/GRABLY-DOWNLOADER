@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Debug builds only: allow plain HTTP to a server on your computer for testing -->
+<!-- Debug and benchmark builds only (see app/build.gradle.kts): allow plain HTTP to a server on your
+     computer, or the stand-in server CI runs (ci/fake_server.py), reached from the emulator at 10.0.2.2 -->
 <network-security-config>
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">10.0.2.2</domain>
