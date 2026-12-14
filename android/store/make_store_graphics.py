@@ -40,6 +40,7 @@ CAPTIONS = {
     "10-home-dark": "Easy on the eyes in dark mode",
     "11-quality-dark": "Or save just the sound as MP3",
     "12-private-dark": "Hide videos in a private folder",
+    "13-share-popup": "Share a link. Download in one tap.",
 }
 
 

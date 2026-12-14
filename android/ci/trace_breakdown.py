@@ -5,6 +5,7 @@ Usage: python3 ci/trace_breakdown.py <folder with *.perfetto-trace files>
 Needs the perfetto package (pip install perfetto), which downloads Perfetto's trace processor.
 """
 
+import contextlib
 import os
 import re
 import sys
@@ -55,7 +56,9 @@ def thread_states(tp, utid):
 
 def describe(test, path):
     out = [f"### {test}\n"]
-    tp = TraceProcessor(trace=path)
+    # The first start downloads Perfetto's trace processor and says so on stdout: keep that out of the report
+    with contextlib.redirect_stdout(sys.stderr):
+        tp = TraceProcessor(trace=path)
     try:
         process = rows(tp, f"SELECT upid, pid FROM process WHERE name = '{PACKAGE}' ORDER BY upid DESC LIMIT 1")
         if not process:

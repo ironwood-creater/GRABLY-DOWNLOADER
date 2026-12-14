@@ -103,6 +103,16 @@ ads (the banner loads and a full-screen ad shows) and commits the screenshots to
   times with Macrobenchmark; the **Performance** workflow runs both on an emulator and commits the
   profile and `ci/performance/RESULTS.md`. Run it again from the Actions tab after big UI changes.
 
+What the last run measured on the CI emulator (no graphics card, so it draws in software):
+
+- **Cold start:** 3.4 s without the profile, 1.9 s with it (43% less time).
+- **Scrolling:** the app's main thread uses about 5 ms of CPU per frame, inside the 8.3 ms
+  budget for 120 Hz. The emulator still shows 80 to 170 ms per frame, because its software
+  graphics take that long to draw the screen, and the ad banner's WebView is over half of it.
+  Phones draw this on the graphics chip, so check the real frame rate on a phone: turn on
+  Developer options → *Show refresh rate*, or run `adb shell dumpsys gfxinfo com.grabbly.downloader`
+  after scrolling. After release, Play Console → Android vitals shows slow frames from real users.
+
 ## Publish on Google Play
 
 Everything for the store listing (texts, the ads, advertising ID and data safety answers, the

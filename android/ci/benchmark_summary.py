@@ -114,7 +114,9 @@ def main(paths):
         except KeyError:
             continue
         if a:
-            lines.append(f"- {metric} ({stat}): {a:.1f} ms without the profile, {b:.1f} ms with it ({100 * (a - b) / a:.0f}% less time)")
+            change = 100 * (a - b) / a
+            direction = f"{change:.0f}% less time" if change >= 0 else f"{-change:.0f}% more time"
+            lines.append(f"- {metric} ({stat}): {a:.1f} ms without the profile, {b:.1f} ms with it ({direction})")
     if lines:
         out.append("## What the Baseline Profile changes\n")
         out += lines

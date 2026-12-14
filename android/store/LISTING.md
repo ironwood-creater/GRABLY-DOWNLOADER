@@ -7,10 +7,10 @@ Everything Play Console asks for, ready to paste. Graphics are in this folder:
 | App icon | `graphics/icon-512.png` | 512 × 512 PNG |
 | Promo video (upload to YouTube, paste the link) | `promo/grably-promo.mp4` | 1920 × 1080, 15 s |
 | Feature graphic | `graphics/feature-graphic.png` | 1024 × 500 PNG, no transparency |
-| Phone screenshots (12 to choose from) | `screenshots/phone/01-…12-….png` | 1080 × 1920 PNG |
+| Phone screenshots (13 to choose from) | `screenshots/phone/01-…13-….png` | 1080 × 1920 PNG |
 | Plain screenshots, if you prefer them without captions | `screenshots/raw/` | 1080 × 1920 PNG |
 
-Play shows 2 to 8 phone screenshots. There are 12 here; the 8 marked ★ below are the recommended set, in this order.
+Play shows 2 to 8 phone screenshots. There are 13 here; the 8 marked ★ below are the recommended set, in this order.
 
 The app's ID on Google Play is `com.grabbly.downloader`, from when the app was called Grabbly.
 Play locks an app's ID after the first upload, so it keeps the double b. Nobody sees it except in
@@ -97,11 +97,12 @@ Grably is an independent app and isn't affiliated with, endorsed by or sponsored
 5. ★ Save photos and whole albums (05-album)
 6. ★ All your downloads in one place (06-downloads)
 7. ★ Watch and view right in the app (07-player)
-8. ★ Paste many links at once (08-batch)
+8. Paste many links at once (08-batch)
 9. Set your quality once (09-settings)
 10. Easy on the eyes in dark mode (10-home-dark)
 11. Or save just the sound as MP3 (11-quality-dark)
 12. ★ Hide videos in a private folder (12-private-dark)
+13. ★ Share a link. Download in one tap. (13-share-popup)
 
 ## Store settings
 

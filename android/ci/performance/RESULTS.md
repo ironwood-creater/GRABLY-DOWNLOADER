@@ -32,13 +32,12 @@ frameOverrunMs: by how much a frame missed the emulator screen's deadline (60 Hz
 ## What the Baseline Profile changes
 
 - timeToInitialDisplayMs (median): 3409.2 ms without the profile, 1931.7 ms with it (43% less time)
-- frameDurationCpuMs (P90): 159.4 ms without the profile, 171.4 ms with it (-8% less time)
+- frameDurationCpuMs (P90): 159.4 ms without the profile, 171.4 ms with it (8% more time)
 
 ## Where the frame time goes
 
 From the Perfetto trace of one run of each scroll benchmark. "Running" is time on a CPU; "blocked" includes waiting for the emulator's software graphics to finish a frame.
 
-Downloading https://commondatastorage.googleapis.com/perfetto-luci-artifacts/v59.1/linux-amd64/trace_processor_shell
 ### scrollDownloadsWithBaselineProfile
 
 CPU time per thread of the app during the run:
