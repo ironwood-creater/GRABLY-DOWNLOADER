@@ -6,6 +6,7 @@ import com.grabbly.downloader.baselineprofile.Journeys.goHome
 import com.grabbly.downloader.baselineprofile.Journeys.openFilledDownloads
 import com.grabbly.downloader.baselineprofile.Journeys.scrollDownloads
 import com.grabbly.downloader.baselineprofile.Journeys.scrollHome
+import com.grabbly.downloader.baselineprofile.Journeys.sharePopup
 import com.grabbly.downloader.baselineprofile.Journeys.visitSettings
 import org.junit.Rule
 import org.junit.Test
@@ -31,5 +32,6 @@ class BaselineProfileGenerator {
         visitSettings()
         scrollDownloads(openFilledDownloads())
         device.pressBack()
+        sharePopup()
     }
 }

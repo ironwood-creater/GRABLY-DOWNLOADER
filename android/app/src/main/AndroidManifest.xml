@@ -46,13 +46,39 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- "Share → Grably" from TikTok, Instagram and the other supported apps -->
+        </activity>
+
+        <!-- "Share → Grably" from TikTok, Instagram and the other supported apps, and the Quick Settings
+             tile: a small download popup over that app (ui/quick). Its own task, kept out of Recents. -->
+        <activity
+            android:name=".ui.quick.QuickDownloadActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/share_label"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Grably.Popup">
             <intent-filter android:label="@string/share_label">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <!-- Quick Settings tile: download the link you just copied -->
+        <service
+            android:name=".ui.quick.QuickTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_download"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.TOGGLEABLE_TILE"
+                android:value="false" />
+        </service>
 
         <!-- Google AdMob app ID, set in app/build.gradle.kts. Google's consent message (UMP) reads it from here. -->
         <meta-data

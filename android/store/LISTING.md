@@ -18,13 +18,15 @@ the store's web address (play.google.com/store/apps/details?id=com.grabbly.downl
 
 ## Release notes ("What's new")
 
-For version 1.4.0 (ads), 500 characters max:
+For version 1.4.0 (share popup, 120 Hz, ads), 500 characters max:
 
 ```
-Grably stays free thanks to ads from Google.
-• A small banner at the bottom of Home and Downloads
-• Now and then a full-screen ad after you start a download, never more than once every few minutes
-• In the EEA and the UK, you choose how Google may use your data for ads, and can change it in Settings → Ad privacy choices
+Download without leaving the app, and a smoother Grably:
+• Share → Grably now pops up a small Download button over TikTok, Instagram and the rest
+• New Quick Settings tile: copy a link, swipe down, tap Grably
+• Smoother scrolling at 90 and 120 Hz on phones that have it, and a faster start
+• Grably stays free thanks to ads from Google: a small banner, and now and then a full-screen ad after a download
+• In the EEA and the UK, choose how Google may use your data in Settings → Ad privacy choices
 ```
 
 For version 1.3.1 (the rename back to Grably):
@@ -55,7 +57,8 @@ Save videos and photos from your favorite apps. Free, fast and no sign-up.
 Grably saves videos and photos to your phone in a couple of taps. Copy a post's link, open Grably, and pick the quality you want. It lands in your gallery, ready to watch offline or share.
 
 HOW IT WORKS
-• Copy a link in your favorite app, or tap Share and pick Grably
+• In TikTok, Instagram or another app, tap Share and pick Grably: a small Download button pops up right there, so you never leave the app
+• Or copy the link and open Grably, or tap the Grably tile in Quick Settings
 • Grably finds the video and shows the qualities available
 • Choose MP4 in up to 1080p, or save just the sound as MP3
 • Save photos and whole albums too
@@ -71,6 +74,7 @@ WHY GRABLY
 • Downloads keep going in the background, with a progress notification
 • Saved straight to your gallery: Movies/Grably (videos), Pictures/Grably (photos) and Music/Grably (sound)
 • Your download list stays on your phone
+• Smooth on fast screens: scrolls at 90 and 120 Hz where your phone has it
 • Light and dark mode
 • No storage permission needed
 

@@ -14,7 +14,11 @@ must be running and the app must know its address.
   (for example MP4 1080p, MP4 720p, MP3 sound only).
 - **Downloads**: All / Complete / Failed tabs grouped by day, with progress, play, share,
   try again, cancel and delete.
-- **Share to Grably**: in TikTok, Instagram, X and others, tap Share, then Grably.
+- **Share to Grably**: in TikTok, Instagram, X and others, tap Share, then Grably. A small popup
+  slides up over that app with a Download button (`ui/quick/`), so you never leave it.
+- **Quick Settings tile**: after copying a link, swipe down and tap Grably to download it (Settings
+  → Add the Grably tile). Android doesn't let apps notice a copied link by themselves while they're
+  in the background, so this tap (or opening Grably) is what lets it read the link.
 - Downloads keep going in the background with a progress notification, and files are saved to
   `Movies/Grably` (videos) or `Music/Grably` (sound). No storage permission is needed.
 - Light and dark mode in Grably's teal on navy, with the website's fonts (Outfit and Inter).
@@ -86,6 +90,18 @@ without ads (the device tests, store screenshots and demo video use it).
 
 **Ads check**: the **Ads check** workflow runs `AdsTest.kt` on an emulator with Google's test
 ads (the banner loads and a full-screen ad shows) and commits the screenshots to `ci/ads-check/`.
+
+## Speed (60 to 120 Hz)
+
+- The app asks for the screen's fastest refresh rate (`util/RefreshRate.kt`): 90 or 120 Hz on
+  phones that have it, 60 Hz on the others.
+- Lists are sorted and grouped off the main thread, and date labels reuse their formatters, so
+  scrolling stays inside the frame budget (8.3 ms for 120 Hz).
+- A **Baseline Profile** (`app/src/release/generated/baselineProfiles`) lets Android compile the
+  start, Home, Downloads, Settings and the share popup ahead of time, for a faster start and
+  smoother first scrolls. The `baselineprofile` module makes it and measures cold start and frame
+  times with Macrobenchmark; the **Performance** workflow runs both on an emulator and commits the
+  profile and `ci/performance/RESULTS.md`. Run it again from the Actions tab after big UI changes.
 
 ## Publish on Google Play
 

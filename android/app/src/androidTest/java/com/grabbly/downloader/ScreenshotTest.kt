@@ -1,6 +1,7 @@
 package com.grabbly.downloader
 
 import android.Manifest
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -24,6 +25,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.grabbly.downloader.data.Platform
 import com.grabbly.downloader.data.db.DownloadEntity
 import com.grabbly.downloader.data.db.DownloadStatus
+import com.grabbly.downloader.ui.quick.QuickDownloadActivity
 import com.grabbly.downloader.util.QualityPreference
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -208,6 +210,21 @@ class ScreenshotTest {
             compose.onNodeWithText("Download all (3)").performClick()
             compose.waitUntilExactlyOneExists(hasText("Done: 3 added."), 30_000)
             capture("08-batch")
+        }
+    }
+
+    /** 13. Share → Grably in another app: the small download popup over it (here, the home screen). */
+    @Test
+    fun sharePopup() {
+        shell("input keyevent 3") // Home: what shows behind the popup
+        Thread.sleep(1_500)
+        val share = Intent(app, QuickDownloadActivity::class.java)
+            .setAction(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, "https://www.tiktok.com/@ava.travels/video/7301234567890")
+        ActivityScenario.launch<QuickDownloadActivity>(share).use {
+            compose.waitUntilExactlyOneExists(hasText("Golden hour drive along the coast"), 15_000)
+            capture("13-share-popup")
         }
     }
 

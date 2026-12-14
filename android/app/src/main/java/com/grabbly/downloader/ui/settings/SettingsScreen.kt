@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.grabbly.downloader.BuildConfig
 import com.grabbly.downloader.ads.Ads
 import com.grabbly.downloader.ui.icons.GrablyIcons
+import com.grabbly.downloader.ui.quick.QuickTileService
 import com.grabbly.downloader.ui.theme.grably
 import com.grabbly.downloader.util.QualityPreference
 import com.grabbly.downloader.util.Settings
@@ -114,7 +115,7 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onOpenPrivate: () -> 
                         Text("Download copied links automatically", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            "When you copy or share a link and open Grably, it downloads right away in your video quality " +
+                            "When you share a link to Grably, or copy one and open Grably, it downloads right away in your video quality " +
                                 "(the best quality if it's set to Ask). Posts with several videos or photos are saved in full.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.grably.muted,
@@ -127,6 +128,21 @@ fun SettingsScreen(settings: Settings, onBack: () -> Unit, onOpenPrivate: () -> 
                         colors = SwitchDefaults.colors(checkedTrackColor = MaterialTheme.colorScheme.primary),
                     )
                 }
+            }
+
+            Section("Download without leaving the app") {
+                SettingRow(
+                    icon = GrablyIcons.Share,
+                    title = "Share → Grably",
+                    detail = "In TikTok, Instagram and the others, tap Share, then Grably. A small Download button pops up over the app.",
+                    onClick = null,
+                )
+                SettingRow(
+                    icon = GrablyIcons.Download,
+                    title = "Add the Grably tile",
+                    detail = "After you copy a link, swipe down from the top of the screen and tap Grably to download it.",
+                    onClick = { QuickTileService.requestAdd(context) },
+                )
             }
 
             Section("Private folder") {

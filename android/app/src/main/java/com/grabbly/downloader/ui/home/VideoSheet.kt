@@ -134,7 +134,7 @@ fun VideoSheet(video: VideoInfo, onDismiss: () -> Unit, onDownload: (DownloadOpt
 }
 
 @Composable
-private fun OptionRow(option: DownloadOption, recommended: Boolean, onClick: () -> Unit) {
+internal fun OptionRow(option: DownloadOption, recommended: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
     val primary = MaterialTheme.colorScheme.primary
     Surface(

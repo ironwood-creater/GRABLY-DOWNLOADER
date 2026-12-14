@@ -1,8 +1,10 @@
 package com.grabbly.downloader.baselineprofile
 
+import android.content.Intent
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
 
@@ -54,14 +56,18 @@ object Journeys {
 
         device.pressBack()
         device.wait(Until.findObject(By.text("Paste several links")), TIMEOUT).click()
-        val field = device.wait(Until.findObject(By.clazz("android.widget.EditText")), TIMEOUT)
-        field.text = (1..LINKS).joinToString("\n") { sampleLink(it) }
+        val links = (1..LINKS).joinToString("\n") { sampleLink(it) }
+        // The field is redrawn when it gets focus and the keyboard opens, so look it up again if needed
+        retrying { device.wait(Until.findObject(By.clazz("android.widget.EditText")), TIMEOUT).text = links }
+        device.wait(Until.hasObject(By.textStartsWith("$LINKS links found")), TIMEOUT)
         // The keyboard can cover the button: scroll the screen until it shows
         val button = By.textStartsWith("Download all (")
-        val start = device.findObject(button)
-            ?: device.findObject(By.scrollable(true))?.scrollUntil(Direction.DOWN, Until.findObject(button))
-            ?: error("The Download all button didn't show")
-        start.click()
+        retrying {
+            val start = device.findObject(button)
+                ?: device.findObject(By.scrollable(true))?.scrollUntil(Direction.DOWN, Until.findObject(button))
+                ?: error("The Download all button didn't show")
+            start.click()
+        }
         check(device.wait(Until.hasObject(By.textStartsWith("Done:")), 120_000)) { "The links weren't added" }
         device.findObject(By.text("See downloads")).click()
         // Let the downloads (a few hundred KB each from the stand-in server) finish
@@ -85,12 +91,35 @@ object Journeys {
         repeat(2) { target.fling(Direction.UP) }
     }
 
+    /** Share → Grably from another app: the small download popup, closed with Back. */
+    fun MacrobenchmarkScope.sharePopup() {
+        val share = Intent(Intent.ACTION_SEND)
+            .setClassName(PACKAGE, "$PACKAGE.ui.quick.QuickDownloadActivity")
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, sampleLink(3))
+        startActivityAndWait(share)
+        device.wait(Until.hasObject(By.text("Download")), TIMEOUT)
+        device.pressBack()
+    }
+
     /** Opens Settings from Home and comes back. */
     fun MacrobenchmarkScope.visitSettings() {
         device.wait(Until.findObject(By.desc("Settings")), TIMEOUT)?.click() ?: return
         device.wait(Until.hasObject(By.text("Video quality")), TIMEOUT)
         device.pressBack()
         device.wait(Until.hasObject(By.res("home")), TIMEOUT)
+    }
+
+    /** Runs [block] again when the view it found was replaced on screen in the meantime. */
+    private fun <T> retrying(block: () -> T): T {
+        repeat(4) {
+            try {
+                return block()
+            } catch (_: StaleObjectException) {
+                Thread.sleep(500)
+            }
+        }
+        return block()
     }
 
     /** A mix of the stand-in server's samples: two with thumbnails, one without. */

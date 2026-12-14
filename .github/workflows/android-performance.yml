@@ -76,9 +76,8 @@ jobs:
         if: always()
         run: |
           mkdir -p ci/performance
-          find baselineprofile/build -name '*benchmarkData.json' | tee "$RUNNER_TEMP/results.txt"
-          python3 ci/benchmark_summary.py $(cat "$RUNNER_TEMP/results.txt") > ci/performance/RESULTS.md
-          for f in $(cat "$RUNNER_TEMP/results.txt"); do cp "$f" ci/performance/; done
+          find baselineprofile/build -name '*benchmarkData.json' -print -exec cp {} ci/performance/ \;
+          python3 ci/benchmark_summary.py baselineprofile/build > ci/performance/RESULTS.md
           cat ci/performance/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
           cat ci/performance/RESULTS.md
 

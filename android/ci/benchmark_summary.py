@@ -1,9 +1,11 @@
 """Turns Macrobenchmark's JSON results into a short Markdown report (android/ci/performance/RESULTS.md).
 
-Usage: python3 ci/benchmark_summary.py <benchmarkData.json> [<more.json> ...] > RESULTS.md
+Usage: python3 ci/benchmark_summary.py <folder or benchmarkData.json> [...] > RESULTS.md
+A folder is searched for *benchmarkData.json files (their paths can have spaces, such as "test(AVD) - 15").
 """
 
 import json
+import os
 import sys
 
 # Frame budgets: a frame has to be ready in this time to keep up with the screen
@@ -11,10 +13,21 @@ BUDGET_120HZ = 1000 / 120
 BUDGET_60HZ = 1000 / 60
 
 
+def result_files(args):
+    for arg in args:
+        if os.path.isdir(arg):
+            for folder, _, files in sorted(os.walk(arg)):
+                for name in sorted(files):
+                    if name.endswith("benchmarkData.json"):
+                        yield os.path.join(folder, name)
+        else:
+            yield arg
+
+
 def load(paths):
     benchmarks = []
     device = {}
-    for path in paths:
+    for path in result_files(paths):
         with open(path) as f:
             data = json.load(f)
         benchmarks += data.get("benchmarks", [])
@@ -101,7 +114,7 @@ def main(paths):
         except KeyError:
             continue
         if a:
-            lines.append(f"- {metric} ({stat}): {a:.1f} ms without the profile, {b:.1f} ms with it ({100 * (a - b) / a:+.0f}% faster)")
+            lines.append(f"- {metric} ({stat}): {a:.1f} ms without the profile, {b:.1f} ms with it ({100 * (a - b) / a:.0f}% less time)")
     if lines:
         out.append("## What the Baseline Profile changes\n")
         out += lines
