@@ -23,6 +23,8 @@ import com.grabbly.downloader.data.DownloadRepository
 import com.grabbly.downloader.data.GrablyApi
 import com.grabbly.downloader.util.DeviceLock
 import com.grabbly.downloader.util.QualityPreference
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -88,8 +90,21 @@ class AppTest {
         }
     }
 
+    /** Waits until the Downloads list shows [count] rows marked "Saved". */
     private fun waitForSaved(count: Int, timeoutMs: Long = 60_000) {
-        compose.waitUntil(timeoutMs) { compose.onAllNodes(hasText("Saved")).fetchSemanticsNodes().size == count }
+        try {
+            compose.waitUntil(timeoutMs) { compose.onAllNodes(hasText("Saved")).fetchSemanticsNodes().size == count }
+        } catch (e: Throwable) {
+            throw AssertionError("$count saved downloads didn't show.\n${downloadsReport()}", e)
+        }
+    }
+
+    private fun downloads() = runBlocking { container.downloads.all.first() }
+
+    /** Each download's status, then what's on screen: for failure messages. */
+    private fun downloadsReport(): String {
+        val rows = downloads().joinToString("\n") { "- ${it.title}: ${it.status}${it.error?.let { e -> " ($e)" }.orEmpty()}" }
+        return "Downloads:\n$rows\nOn screen:\n" + compose.onAllNodes(isRoot()).printToString(maxDepth = 12)
     }
 
     /** Closes the keyboard and waits until it's gone. */
@@ -247,6 +262,13 @@ class AppTest {
         compose.onNodeWithText("Download all (2)").performClick()
         waitFor("the list to finish", 30_000) { hasText("Done: 2 added.") }
         compose.onNodeWithText("See downloads").performClick()
-        waitForSaved(4) // the video, and the album's video and two photos
+        // All four saved: the video, and the album's video and two photos. A small screen may not have
+        // room for every row, so this checks the downloads themselves, then that the list shows them.
+        try {
+            compose.waitUntil(60_000) { downloads().count { it.isComplete } == 4 }
+        } catch (e: Throwable) {
+            throw AssertionError("The 4 downloads didn't finish.\n${downloadsReport()}", e)
+        }
+        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Saved")).fetchSemanticsNodes().isNotEmpty() }
     }
 }

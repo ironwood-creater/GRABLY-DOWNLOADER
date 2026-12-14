@@ -81,6 +81,15 @@ jobs:
           cat ci/performance/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
           cat ci/performance/RESULTS.md
 
+      # Where each frame's time goes (app work, the ad banner's WebView, or waiting for the emulator's
+      # software graphics), read from the scroll benchmarks' Perfetto traces
+      - name: Break down the frame time
+        if: always()
+        run: |
+          pip install --quiet perfetto
+          python3 ci/trace_breakdown.py baselineprofile/build > "$RUNNER_TEMP/breakdown.md" || echo "The trace breakdown failed"
+          cat "$RUNNER_TEMP/breakdown.md" | tee -a ci/performance/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Stand-in server log
         if: always()
         run: tail -50 "$RUNNER_TEMP/fake-server.log" || true
