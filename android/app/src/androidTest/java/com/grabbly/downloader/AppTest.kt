@@ -83,17 +83,38 @@ class AppTest {
     /** Waits for a node, and says what is on screen instead if it never appears. */
     private fun waitFor(what: String, timeoutMs: Long = 10_000, matcher: () -> androidx.compose.ui.test.SemanticsMatcher) {
         try {
-            compose.waitUntilAtLeastOneExists(matcher(), timeoutMs)
+            settled { compose.waitUntilAtLeastOneExists(matcher(), timeoutMs) }
         } catch (e: Throwable) {
             val screen = compose.onAllNodes(isRoot()).printToString(maxDepth = 12)
             throw AssertionError("$what didn't appear. On screen:\n$screen", e)
         }
     }
 
-    /** Waits until the Downloads list shows [count] rows marked "Saved". */
+    /**
+     * Runs [check] again when Compose's test harness trips over a frame that is still being laid out
+     * ("performMeasureAndLayout called during measure layout", seen once on the CI emulator). That error
+     * comes from the test's own idle check while the app keeps running; any other error fails the test.
+     */
+    private fun <T> settled(check: () -> T): T {
+        repeat(3) {
+            try {
+                return check()
+            } catch (e: Throwable) {
+                val harness = generateSequence(e) { it.cause }.any { it.message.orEmpty().contains("called during measure layout") }
+                if (!harness) throw e
+                Thread.sleep(200)
+            }
+        }
+        return check()
+    }
+
+    /** Waits until [count] downloads are saved, then until the Downloads list shows [count] rows marked "Saved". */
     private fun waitForSaved(count: Int, timeoutMs: Long = 60_000) {
         try {
-            compose.waitUntil(timeoutMs) { compose.onAllNodes(hasText("Saved")).fetchSemanticsNodes().size == count }
+            settled {
+                compose.waitUntil(timeoutMs) { downloads().count { it.isComplete } >= count }
+                compose.waitUntil(10_000) { compose.onAllNodes(hasText("Saved")).fetchSemanticsNodes().size == count }
+            }
         } catch (e: Throwable) {
             throw AssertionError("$count saved downloads didn't show.\n${downloadsReport()}", e)
         }
@@ -265,10 +286,12 @@ class AppTest {
         // All four saved: the video, and the album's video and two photos. A small screen may not have
         // room for every row, so this checks the downloads themselves, then that the list shows them.
         try {
-            compose.waitUntil(60_000) { downloads().count { it.isComplete } == 4 }
+            settled {
+                compose.waitUntil(60_000) { downloads().count { it.isComplete } == 4 }
+                compose.waitUntil(10_000) { compose.onAllNodes(hasText("Saved")).fetchSemanticsNodes().isNotEmpty() }
+            }
         } catch (e: Throwable) {
             throw AssertionError("The 4 downloads didn't finish.\n${downloadsReport()}", e)
         }
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Saved")).fetchSemanticsNodes().isNotEmpty() }
     }
 }
