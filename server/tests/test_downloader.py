@@ -381,7 +381,7 @@ X_PHOTOS = [{"url": "https://pbs.twimg.com/media/A.jpg?name=orig", "preview": "h
 
 
 def test_x_posts_with_only_photos(monkeypatch):
-    monkeypatch.setattr(d, "x_photos", lambda url: (X_PHOTOS, "Four more years."))
+    monkeypatch.setattr(d, "x_photos", lambda url, ydl_factory: (X_PHOTOS, "Four more years."))
     out = d.fetch_info("https://x.com/a/status/266031293945503744", items=True,
                        ydl_factory=lambda o: FakeYDL(o, error="ERROR: [twitter] 1: No video could be found in this tweet"))
     assert [(i["index"], i["kind"]) for i in out["items"]] == [(101, "photo")]
@@ -390,7 +390,7 @@ def test_x_posts_with_only_photos(monkeypatch):
 
 
 def test_x_errors_still_show_when_there_are_no_photos(monkeypatch):
-    monkeypatch.setattr(d, "x_photos", lambda url: ([], None))
+    monkeypatch.setattr(d, "x_photos", lambda url, ydl_factory: ([], None))
     with pytest.raises(d.VideoUnavailable) as exc:
         d.fetch_info("https://x.com/a/status/1", items=True,
                      ydl_factory=lambda o: FakeYDL(o, error="ERROR: [twitter] 1: This account has been suspended"))
@@ -432,6 +432,66 @@ def test_x_photos_reads_the_embed_answer(monkeypatch):
                        "width": 4, "height": 3}]
     assert FakeHttpClient.params["id"] == "20" and FakeHttpClient.params["token"]
     assert d.x_photos("https://x.com/a/likes") == ([], None)
+
+
+class EmptyEmbed(FakeHttpClient):
+    """X's embed endpoint with nothing useful in its answer."""
+    status = 200
+    body = {}
+
+    def get(self, url, params=None):
+        class Resp:
+            status_code = self.status
+
+            @staticmethod
+            def json():
+                return EmptyEmbed.body
+        return Resp()
+
+
+class FakeXYDL(FakeYDL):
+    """yt-dlp with an X extractor that answers for a post with one photo and one video."""
+    asked = []
+
+    def get_info_extractor(self, key):
+        class Extractor:
+            def initialize(self):
+                pass
+
+            def _extract_status(self, tweet_id):
+                FakeXYDL.asked.append((key, tweet_id))
+                return {"full_text": "Cats &amp; dogs", "extended_entities": {"media": [
+                    {"type": "photo", "media_url_https": "https://pbs.twimg.com/media/C.jpg", "original_info": {"width": 8, "height": 6}},
+                    {"type": "video", "media_url_https": "https://pbs.twimg.com/ext/D.jpg"},
+                ]}}
+        return Extractor()
+
+
+@pytest.mark.parametrize("status,body", [(200, {}), (404, {}), (429, {}), (200, []), (200, {"__typename": "TweetTombstone"})])
+def test_x_photos_come_from_yt_dlp_when_the_embed_has_none(monkeypatch, status, body):
+    monkeypatch.setattr(d.httpx, "Client", EmptyEmbed)
+    monkeypatch.setattr(EmptyEmbed, "status", status)
+    monkeypatch.setattr(EmptyEmbed, "body", body)
+    FakeXYDL.asked = []
+    photos, text = d.x_photos("https://x.com/a/status/20", FakeXYDL)
+    assert FakeXYDL.asked == [("Twitter", "20")]
+    assert text == "Cats & dogs"
+    assert photos == [{"url": "https://pbs.twimg.com/media/C.jpg?name=orig", "preview": "https://pbs.twimg.com/media/C.jpg?name=small",
+                       "width": 8, "height": 6}]
+
+
+def test_x_photos_gives_up_quietly_when_both_sources_fail(monkeypatch):
+    monkeypatch.setattr(d.httpx, "Client", EmptyEmbed)
+    assert d.x_photos("https://x.com/a/status/20", FakeYDL) == ([], None)   # FakeYDL has no X extractor
+
+
+def test_yt_dlp_still_has_the_x_parts_grably_uses():
+    """x_photos relies on these private parts; if yt-dlp moves them, this says so before users do."""
+    from yt_dlp.extractor.twitter import TwitterIE
+    assert d.js_number_to_string is not None
+    assert callable(TwitterIE._extract_status)
+    with d.yt_dlp.YoutubeDL(d._ydl_opts(d.platform_for_host("x.com"))) as ydl:
+        assert ydl.get_info_extractor("Twitter").IE_NAME == "twitter"
 
 
 def test_photo_download_saves_the_full_size_picture(monkeypatch, tmp_path):

@@ -9,6 +9,7 @@ used to fetch arbitrary URLs.
 """
 from __future__ import annotations
 
+import html
 import logging
 import math
 import os
@@ -554,22 +555,42 @@ def summarize_items(info: dict, platform: Platform, url: str, extra_photos: tupl
 _TWEET_ID = re.compile(r"/status(?:es)?/(\d+)")
 
 
-def x_photos(url: str) -> tuple[list[dict], Optional[str]]:
-    """Photos in a post on X, and its text. yt-dlp only reports videos, so ask X's public
-    embed endpoint (the one yt-dlp itself falls back to). Returns ([], None) when it can't."""
-    match = _TWEET_ID.search(urlsplit(url).path)
-    if not match or js_number_to_string is None:
-        return [], None
-    tweet_id = match.group(1)
+def _x_embed(tweet_id: str) -> dict:
+    """A post on X as its public embed endpoint tells it (the one yt-dlp itself falls back to), or {}."""
+    if js_number_to_string is None:
+        log.warning("X embed skipped: yt-dlp moved js_number_to_string")
+        return {}
     token = js_number_to_string((int(tweet_id) / 1e15) * math.pi, 36).translate(str.maketrans(dict.fromkeys("0.")))
     try:
         with httpx.Client(timeout=10, follow_redirects=False, headers={"User-Agent": "Googlebot"}) as client:
             resp = client.get("https://cdn.syndication.twimg.com/tweet-result", params={"id": tweet_id, "token": token})
-        data = resp.json() if resp.status_code == 200 else {}
-    except (httpx.HTTPError, ValueError):
-        return [], None
+        data = resp.json() if resp.status_code == 200 else None
+    except (httpx.HTTPError, ValueError) as e:
+        log.warning("X embed failed for %s: %s: %s", tweet_id, type(e).__name__, e)
+        return {}
+    if not isinstance(data, dict) or not data.get("mediaDetails"):
+        log.info("X embed has no media for %s: status %s, type %s", tweet_id, resp.status_code,
+                 data.get("__typename") if isinstance(data, dict) else type(data).__name__)
+    return data if isinstance(data, dict) else {}
+
+
+def _x_status(tweet_id: str, ydl_factory: YdlFactory) -> dict:
+    """The same post through yt-dlp's X extractor, the way it looks up videos, or {}. It's a private
+    part of yt-dlp, so whatever goes wrong here only means "no photos from this source"."""
+    try:
+        with ydl_factory(_ydl_opts(platform_for_host("x.com"))) as ydl:
+            extractor = ydl.get_info_extractor("Twitter")
+            extractor.initialize()
+            status = extractor._extract_status(tweet_id)
+        return status if isinstance(status, dict) else {}
+    except Exception as e:
+        log.info("X status failed for %s: %s: %s", tweet_id, type(e).__name__, e)
+        return {}
+
+
+def _x_media_photos(media) -> list[dict]:
     photos = []
-    for detail in data.get("mediaDetails") or []:
+    for detail in media or []:
         if not isinstance(detail, dict) or detail.get("type") != "photo":
             continue
         base = detail.get("media_url_https")
@@ -578,7 +599,23 @@ def x_photos(url: str) -> tuple[list[dict], Optional[str]]:
         size = detail.get("original_info") or {}
         photos.append({"url": f"{base}?name=orig", "preview": f"{base}?name=small",
                        "width": _int(size.get("width")), "height": _int(size.get("height"))})
-    return photos, (data.get("text") or None)
+    return photos
+
+
+def x_photos(url: str, ydl_factory: YdlFactory = yt_dlp.YoutubeDL) -> tuple[list[dict], Optional[str]]:
+    """Photos in a post on X, and its text. yt-dlp only reports videos, so ask X's embed endpoint,
+    and when that has no media for the post, read it from yt-dlp's own answer from X.
+    Returns ([], None) when neither can."""
+    match = _TWEET_ID.search(urlsplit(url).path)
+    if not match:
+        return [], None
+    tweet_id = match.group(1)
+    data = _x_embed(tweet_id)
+    if data.get("mediaDetails"):
+        return _x_media_photos(data["mediaDetails"]), (data.get("text") or None)
+    status = _x_status(tweet_id, ydl_factory)
+    media = (status.get("extended_entities") or {}).get("media")
+    return _x_media_photos(media), (html.unescape(status.get("full_text") or "") or data.get("text") or None)
 
 
 def _lookup_items(url: str, platform: Platform, ydl_factory: YdlFactory) -> dict:
@@ -594,14 +631,14 @@ def _lookup_items(url: str, platform: Platform, ydl_factory: YdlFactory) -> dict
         info = _retry_once(look_up)
     except DownloadError as e:
         if platform.key == "x":  # a post with only photos: yt-dlp finds nothing, X's embed does
-            photos, text = x_photos(url)
+            photos, text = x_photos(url, ydl_factory)
         if not photos:
             log.info("info failed for %s: %s", url, e)
             raise VideoUnavailable(friendly_error(str(e))) from None
         info = {"_type": "playlist", "entries": []}
     else:
         if platform.key == "x":
-            photos, text = x_photos(url)
+            photos, text = x_photos(url, ydl_factory)
     if text and not info.get("description"):
         info = dict(info, description=text)
     return summarize_items(info, platform, url, tuple(photos))
