@@ -139,19 +139,21 @@ the answers below follow it. Update the form before sending 1.4.0 for review.
 
 - Does your app collect or share any of the required user data types? **Yes**
 - Is all of the user data collected by your app encrypted in transit? **Yes** (HTTPS and TLS)
-- Do you provide a way for users to request that their data is deleted? **No** (nothing is
-  stored on the Grably server; the download list is only on the phone and can be cleared in the
+- Do you provide a way for users to request that their data is deleted? **No** (the Grably server
+  keeps no user records, only short-lived error logs; the download list is only on the phone and can be cleared in the
   app; the advertising ID can be reset or deleted in the phone's settings)
 
 | Data type | Collected | Shared | Processed ephemerally | Required? | Purposes |
 |---|---|---|---|---|---|
-| App activity → **Other user-generated content** (the video links) | Yes | No | Yes | Required | App functionality |
+| App activity → **Other user-generated content** (the video links) | Yes | No | No | Required | App functionality |
 | Location → **Approximate location** (from the IP address, by the ads SDK) | Yes | Yes | No | Required | Advertising or marketing; Analytics; Fraud prevention, security, and compliance |
 | App activity → **App interactions** (ad views and taps, app launches, by the ads SDK) | Yes | Yes | No | Required | Advertising or marketing; Analytics; Fraud prevention, security, and compliance |
 | App info and performance → **Crash logs** and **Diagnostics** (by the ads SDK) | Yes | Yes | No | Required | Analytics; Fraud prevention, security, and compliance |
 | Device or other IDs → **Device or other IDs** (advertising ID, app set ID) | Yes | Yes | No | Required | Advertising or marketing; Analytics; Fraud prevention, security, and compliance |
 
 "Shared" is Yes for the ads data because it goes to Google as a third party for advertising.
+The video links aren't "processed ephemerally": when a lookup or download fails, the server writes the
+link to its error log (the privacy policy says so too).
 
 ### Foreground service declaration
 
