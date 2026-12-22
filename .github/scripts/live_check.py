@@ -2,7 +2,8 @@
 
     python .github/scripts/live_check.py https://grably-downloader-server.vercel.app
 
-Prints one line per check and never downloads more than it needs to report on.
+Prints one line per check. Fails when a page or file is broken, or when a platform has no sample
+that works; single samples may fail, because people delete their posts.
 """
 import json
 import sys
@@ -25,9 +26,7 @@ SAMPLES = {
     "Facebook": ["https://www.facebook.com/reel/1195289147628387",
                  "https://www.facebook.com/watch/?v=647537299265662",
                  "https://www.facebook.com/radiokicksfm/videos/3676516585958356/"],
-    "X": ["https://twitter.com/JessicaDobsonWX/status/1731121063248175384",
-          "https://twitter.com/playstrumpcard/status/1695424220702888009",
-          "https://twitter.com/s2FAKER/status/1621117700482416640"],
+    "X": ["https://twitter.com/SpaceX/status/1845442658397049011"],
     "Pinterest": ["https://www.pinterest.com/pin/664281013778109217/",
                   "https://www.pinterest.com/pin/1084663891475263837/"],
     "Twitch": ["https://clips.twitch.tv/FaintLightGullWholeWheat", "https://www.twitch.tv/videos/6528877"],
@@ -69,19 +68,28 @@ def request(method, path, body=None, read_limit=None, timeout=310):
         return 0, {}, str(e).encode(), 0, time.monotonic() - start
 
 
+broken = []  # what makes the whole check fail
+
+
 def line(ok, text):
     print(("PASS " if ok else "FAIL ") + text, flush=True)
     return ok
 
 
+def must(ok, text):
+    """Like line, for checks that have to pass."""
+    if not line(ok, text):
+        broken.append(text)
+
+
 def main():
     print(f"Checking {BASE}\n")
     status, _, html, _, t = request("GET", "/")
-    line(status == 200 and b"styles.css?v=" in html, f"home page {status} in {t:.1f}s, versioned CSS: {b'styles.css?v=' in html}")
+    must(status == 200 and b"styles.css?v=" in html, f"home page {status} in {t:.1f}s, versioned CSS: {b'styles.css?v=' in html}")
     status, _, _, _, t = request("GET", "/privacy")
-    line(status == 200, f"privacy page {status}")
+    must(status == 200, f"privacy page {status}")
     status, _, body, _, t = request("GET", "/api/health")
-    line(status == 200, f"health {status} {body.decode(errors='replace')} in {t:.1f}s")
+    must(status == 200, f"health {status} {body.decode(errors='replace')} in {t:.1f}s")
     if BASE == "https://grably-downloader-server.vercel.app":
         check_old_address()
 
@@ -95,9 +103,10 @@ def main():
         else:
             right_kind = head[4:8] == b"ftyp" and h.get("Content-Type", "").startswith("video/mp4")
         ok = s == 200 and size == file.stat().st_size and right_kind
-        line(ok, f"download {file.name}: {s} {h.get('Content-Type')} {size} of {file.stat().st_size} bytes in {t:.1f}s")
+        must(ok, f"download {file.name}: {s} {h.get('Content-Type')} {size} of {file.stat().st_size} bytes in {t:.1f}s")
 
     for platform, links in SAMPLES.items():
+        works = False
         for link in links:
             status, _, body, _, t = request("POST", "/api/info", {"url": link})
             try:
@@ -116,19 +125,27 @@ def main():
                 option = data["options"][0]["id"]
                 query = urllib.parse.urlencode({"url": data["url"], "option": option})
                 s, h, head, size, t = request("GET", f"/api/download?{query}", read_limit=16)
-                ok = s == 200 and size > 10_000
+                ok = works = s == 200 and size > 10_000
                 line(ok, f"{platform} download {option}: {s} {h.get('Content-Type')} "
                          f"length={h.get('Content-Length')} got={size} bytes in {t:.1f}s "
                          f"name={h.get('Content-Disposition')}" + ("" if ok else f" body={head[:200]!r}"))
-            break  # one working link per platform is enough
+            if works:
+                break  # one working link per platform is enough
+        if not works:
+            broken.append(f"{platform} videos: no sample could be downloaded")
 
     check_photos()
+
+    if broken:
+        print("\nBroken:\n" + "\n".join(f"- {b}" for b in broken))
+        sys.exit(1)
+    print("\nEverything works")
 
 
 def check_old_address():
     """The old address serves the API in place (for app 1.3.0) and sends everything else here."""
     status, _, body, _, _ = request("GET", OLD_BASE + "/api/health")
-    line(status == 200 and b'"ok"' in body, f"old address API health {status} (app 1.3.0 still uses it)")
+    must(status == 200 and b'"ok"' in body, f"old address API health {status} (app 1.3.0 still uses it)")
     for path in ("/", "/privacy", "/download/grabbly-background-download.mp4", "/download/Grabbly-1.3.0.apk"):
         req = urllib.request.Request(OLD_BASE + path, method="HEAD", headers=UA)
         try:
@@ -138,11 +155,12 @@ def check_old_address():
             final, status = e.url, e.code
         except Exception as e:
             final, status = str(e), 0
-        line(status == 200 and final.startswith(BASE), f"old address {path} -> {final} {status}")
+        must(status == 200 and final.startswith(BASE), f"old address {path} -> {final} {status}")
 
 
 def check_photos():
     for platform, links in PHOTO_SAMPLES.items():
+        works = False
         for link in links:
             status, _, body, _, t = request("POST", "/api/info", {"url": link, "items": True})
             try:
@@ -159,10 +177,13 @@ def check_photos():
             if photo:
                 query = urllib.parse.urlencode({"url": data["url"], "option": "photo", "item": photo["index"]})
                 s, h, head, size, t = request("GET", f"/api/download?{query}", read_limit=16)
-                ok = s == 200 and h.get("Content-Type", "").startswith("image/") and size > 1_000
+                ok = works = s == 200 and h.get("Content-Type", "").startswith("image/") and size > 1_000
                 line(ok, f"{platform} photo download: {s} {h.get('Content-Type')} {size} bytes in {t:.1f}s "
                          f"name={h.get('Content-Disposition')}" + ("" if ok else f" body={head[:200]!r}"))
+            if works:
                 break
+        if not works:
+            broken.append(f"{platform} photos: no sample could be downloaded")
 
 
 if __name__ == "__main__":
