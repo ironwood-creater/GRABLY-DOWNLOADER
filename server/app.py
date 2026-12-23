@@ -54,6 +54,10 @@ PROXY_HOPS = max(1, int(setting("PROXY_HOPS", "1")))
 MAX_THUMB_BYTES = 5 * 1024 * 1024
 STALE_AFTER = 3 * 60 * 60  # seconds before an abandoned temp download folder is removed
 
+# What public/download holds: the Android app and its demo video
+APK_TYPE = "application/vnd.android.package-archive"
+APP_FILE_TYPES = {".apk": APK_TYPE, ".mp4": "video/mp4"}
+
 # Google AdSense: publisher ID (ca-pub-...) and the display ad unit ID used for the ad spaces.
 _ads = site.ads_from_env()
 ADS_CLIENT = _ads.client if _ads else ""
@@ -132,12 +136,12 @@ if origins:  # only needed when the website is hosted somewhere else than the AP
     )
 
 
-# Compress HTML, CSS, JS and JSON. Videos, audio, images and fonts are already compressed and are
-# skipped, which also keeps Content-Length on downloads so the progress bar works.
+# Compress HTML, CSS, JS and JSON. Videos, audio, images, fonts and the Android app are already
+# compressed and are skipped, which also keeps Content-Length on downloads so the progress bar works.
 app.add_middleware(
     GZipMiddleware,
     minimum_size=1000,
-    exclude_content_types=DEFAULT_EXCLUDED_CONTENT_TYPES + ("application/octet-stream",),
+    exclude_content_types=DEFAULT_EXCLUDED_CONTENT_TYPES + ("application/octet-stream", APK_TYPE),
 )
 
 
@@ -258,7 +262,7 @@ async def thumb(u: str = Query(max_length=4096), s: str = Query(max_length=64)):
 
 
 # --------------------------------------------------------------------------
-# Website (only index.html and /assets are public, not the server code)
+# Website (only what's in public/ is served, not the server code)
 # --------------------------------------------------------------------------
 _page_cache: dict = {}
 
@@ -303,6 +307,21 @@ async def ads_txt():
 @app.get("/robots.txt", include_in_schema=False)
 async def robots_txt():
     return FileResponse(PUBLIC / "robots.txt", media_type="text/plain", headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.api_route("/download/{name}", methods=["GET", "HEAD"], include_in_schema=False)
+async def app_file(name: str):
+    """The Android app behind the website's download button. Vercel's CDN serves these files
+    itself, with the headers in vercel.json."""
+    path = PUBLIC / "download" / name
+    media_type = APP_FILE_TYPES.get(path.suffix)
+    if not media_type or not path.is_file():
+        return error("Not found.", 404)
+    return FileResponse(path, media_type=media_type, headers={
+        "Cache-Control": "no-cache",
+        "X-Robots-Tag": "noindex",
+        **({"Content-Disposition": "attachment"} if media_type == APK_TYPE else {}),
+    })
 
 
 if (PUBLIC / "assets").is_dir():  # on Vercel the CDN serves public/ and it may not be bundled

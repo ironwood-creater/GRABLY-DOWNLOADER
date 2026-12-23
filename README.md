@@ -1,6 +1,6 @@
 # Grably: website and web downloader
 
-The website for **Grably**. It downloads videos from TikTok, Instagram, Facebook, X and Pinterest right in the browser, so it works on any laptop, PC or Mac. The phone app for iPhone and Android is coming soon.
+The website for **Grably**. It downloads videos from TikTok, Instagram, Facebook, X and Pinterest right in the browser, so it works on any laptop, PC or Mac. People also get the Android app from it. There's no iPhone app yet.
 
 - **Frontend**: plain HTML, CSS and JavaScript in `public/`, no build step.
 - **Backend**: a small Python server (`server/`) built on [FastAPI](https://fastapi.tiangolo.com/) and [yt-dlp](https://github.com/yt-dlp/yt-dlp). It looks up videos and sends the files to the browser.
@@ -34,6 +34,7 @@ public/                    Everything the website serves:
   assets/js/main.js        Downloader UI, mobile menu, demos
   assets/img/              Logo, favicon, Apple touch icon, social preview image
   assets/fonts/            Inter and Outfit, self-hosted (SIL Open Font License)
+  download/                The Android app behind the download buttons, and its demo video
 server/app.py              Web server: API routes, rate limits, serves the website
 server/downloader.py       Link checks, yt-dlp lookup and download
 server/site.py             Page versioning and AdSense IDs (also the Vercel build step)
@@ -218,17 +219,25 @@ If you host the page without the Python server, put the two IDs in the `grably-a
 ## Before launch
 
 1. **Terms of use and takedown contact**: a public downloader should have terms of use and a way for rights holders to reach you (for example a DMCA/copyright contact). Have these reviewed by someone qualified.
-2. **Privacy policy**: `public/privacy.html` describes what this website does (links aren't stored, files are deleted after download, IP addresses are only used briefly for rate limiting, and Google AdSense cookies). Add your contact email, have it reviewed, and update it if you change how the site works. The phone app will need its own policy for the App Store and Google Play.
-3. **Domain**: once you have one, change `og:image` in `public/index.html` to an absolute URL (for example `https://yourdomain.com/assets/img/og-image.png`) so link previews work.
+2. **Privacy policy**: `public/privacy.html` describes what this website does (links aren't stored, files are deleted after download, IP addresses are only used briefly for rate limiting, and Google AdSense cookies) and what the Android app does. Add your contact email, have it reviewed, and update it if you change how the site or the app works.
+3. **Domain**: if the site moves to its own domain, change `og:image` in `public/index.html` so link previews keep working, and replace the QR code in `public/assets/img/app-qr.svg` (it holds the site's address with `#app` at the end).
 4. **Copy review**: check the FAQ against how the site and app actually behave.
 
 ## Android app
 
 The Android app is in [`android/`](android/README.md). It uses this same server. GitHub Actions builds an installable APK on every change; see the Android README for how to set the server address and get the APK.
 
-## When the phone app launches
+## The app on the website
 
-Replace the "coming soon" bits with store buttons: the hero badge (`.pill`), the footer line under the logo, and the FAQ entry "When is the phone app coming?". The original App Store / Google Play buttons are in this repository's history (commit `72d094f`).
+The home page's two **Download for Android** buttons lead to `public/download/Grably-<version>.apk`. To put a new version there:
+
+1. Run the **Android release** workflow (see the Android README). It adds the new file to `public/download/`.
+2. In `public/index.html`, change the file name, the version and the size in both buttons (search for `data-apk`).
+3. In `vercel.json`, point the addresses of older versions to the new file, add one for the version you're replacing, and delete its file.
+4. Run `python -m pytest server/tests`. It checks that the buttons, the file and the old addresses agree. Then push.
+5. When the page is live, run **App download check** from the Actions tab. It gets the app from the website on an Android emulator the way a visitor does, installs it and saves a video with it.
+
+This file is signed with the upload key, while Google Play signs its copies with its own key, so Android won't update one with the other. To have the same signature in both places, use Play's own file instead: in Play Console, open the version in **App bundle explorer**, go to **Downloads**, get the **Signed, universal APK** and save it as `public/download/Grably-<version>.apk`.
 
 ## Customizing
 

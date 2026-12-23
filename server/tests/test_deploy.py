@@ -121,3 +121,42 @@ def test_settings_also_read_the_old_grabbly_names():
     assert _server_settings({"VERCEL": "1", "GRABBLY_SECRET": "x", "GRABBLY_MAX_MB": "64"}) == {"trust": True, "mb": 64}
     assert site.ads_from_env({"GRABBLY_ADSENSE_CLIENT": "ca-pub-1234567890123456", "GRABBLY_ADSENSE_SLOT": "9876543210"}) == \
         site.Ads("ca-pub-1234567890123456", "9876543210")
+
+
+def _app_versions() -> list[tuple[int, ...]]:
+    names = [p.name for p in (site.PUBLIC / "download").glob("*.apk")]
+    return sorted(tuple(map(int, re.fullmatch(r"Grably-(\d+)\.(\d+)\.(\d+)\.apk", n).groups())) for n in names)
+
+
+def test_the_download_buttons_offer_the_newest_app():
+    html = (site.PUBLIC / "index.html").read_text()
+    newest = ".".join(map(str, _app_versions()[-1]))
+    links = re.findall(r'href="([^"]+\.apk)"', html)
+    assert len(links) == 2 and set(links) == {f"download/Grably-{newest}.apk"}
+    # What the buttons say about the file
+    size = (site.PUBLIC / links[0]).stat().st_size
+    labels = re.findall(r"<small>Version ([\d.]+) · (\d+) MB</small>", html)
+    assert labels == [(newest, str(round(size / 1_000_000)))] * 2
+
+
+def test_old_app_links_lead_to_the_newest_app():
+    newest = ".".join(map(str, _app_versions()[-1]))
+    redirects = json.loads((ROOT / "vercel.json").read_text())["redirects"]
+    old = {r["source"]: r["destination"] for r in redirects if r["source"].endswith(".apk")}
+    assert {"/download/Grabbly-1.3.0.apk", "/download/Grably-1.3.1.apk"} <= old.keys()
+    for source, destination in old.items():
+        assert destination.endswith(f"/download/Grably-{newest}.apk")
+        assert not (site.PUBLIC / source.lstrip("/")).exists()  # a redirect would hide the file
+
+
+def test_links_inside_the_page_have_a_target():
+    for name in site.PAGES:
+        html = (site.PUBLIC / name).read_text()
+        ids = set(re.findall(r'\bid="([^"]+)"', html))
+        assert set(re.findall(r'href="#([^"]+)"', html)) <= ids, name
+
+
+def test_the_share_picture_exists():
+    html = (site.PUBLIC / "index.html").read_text()
+    path = re.search(r'property="og:image" content="https://[^/"]+/([^"]+)"', html).group(1)
+    assert (site.PUBLIC / path).is_file()

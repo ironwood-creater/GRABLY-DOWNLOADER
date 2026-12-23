@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Grably: Free Video Downloader for TikTok, Instagram, Facebook, X &amp; More</title>
-  <meta name="description" content="Free video downloader for TikTok, Instagram, Facebook, X, Pinterest, Twitch and Tumblr. Works on any laptop, PC or Mac: paste a link, pick a quality, and it's saved. No sign-up, no subscription.">
+  <meta name="description" content="Free video downloader for TikTok, Instagram, Facebook, X, Pinterest, Twitch and Tumblr. Use it in your browser or get the free Android app: paste a link, pick a quality, and it's saved. No sign-up, no subscription.">
   <!-- Where the download API lives. Leave empty when this page is served by the Grably server (server/app.py). -->
   <meta name="grably-api" content="">
   <!-- Google AdSense: publisher ID (ca-pub-...) and display ad unit ID. Empty = no ads.
@@ -14,11 +14,13 @@
   <meta name="theme-color" content="#0B1A33">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 
-  <!-- Social sharing. Once the site has a domain, make og:image an absolute URL (https://yourdomain.com/assets/img/og-image.png). -->
+  <!-- Social sharing. og:image has to be a full address: change it here if the site moves to its own domain. -->
   <meta property="og:type" content="website">
   <meta property="og:title" content="Grably: Download any video in one tap">
-  <meta property="og:description" content="Download videos from TikTok, Instagram, Facebook, X, Pinterest, Twitch and Tumblr on any laptop, PC or Mac. Paste a link, pick a quality, done.">
-  <meta property="og:image" content="assets/img/og-image.png">
+  <meta property="og:description" content="Download videos from TikTok, Instagram, Facebook, X, Pinterest, Twitch and Tumblr in your browser or with the free Android app. Paste a link, pick a quality, done.">
+  <meta property="og:image" content="https://grably-downloader-server.vercel.app/assets/img/share-card.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
@@ -40,6 +42,9 @@
   <defs>
     <linearGradient id="ig-grad" x1="0" y1="1" x2="1" y2="0">
       <stop offset="0" stop-color="#FEDA75"/><stop offset=".3" stop-color="#FA7E1E"/><stop offset=".6" stop-color="#D62976"/><stop offset=".85" stop-color="#962FBF"/><stop offset="1" stop-color="#4F5BD5"/>
+    </linearGradient>
+    <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4A564"/><stop offset=".45" stop-color="#D8766F"/><stop offset=".8" stop-color="#8D4A76"/>
     </linearGradient>
   </defs>
   <symbol id="i-tiktok" viewBox="0 0 24 24"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.440-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.820 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></symbol>
@@ -72,6 +77,18 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M10 9v6M14 9v6"/></g></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.6-4.6L6 21"/></g></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-8.5-5.3-8.5-11.4A4.9 4.9 0 0 1 12 6.7a4.9 4.9 0 0 1 8.5 2.9C20.5 15.7 12 21 12 21Z"/></symbol>
+  <symbol id="i-comment" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.5c5 0 9 3.3 9 7.5s-4 7.5-9 7.5c-1 0-2-.1-2.9-.4L4.5 20.5l1.2-3.7C4 15.4 3 13.3 3 11c0-4.2 4-7.5 9-7.5Z"/></symbol>
+  <!-- A coast road at sunset: the made-up video in the app section -->
+  <symbol id="scene-drive" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice">
+    <path fill="url(#sky-grad)" d="M0 0h300v400H0z"/>
+    <circle cx="150" cy="142" r="78" fill="#ffd98a" fill-opacity=".28"/><circle cx="150" cy="142" r="43" fill="#ffe08f"/>
+    <path fill="#5b3269" d="M0 236l66-52 56 40 60-64 70 66 48-34v208H0z"/>
+    <path fill="#35204f" d="M0 292l84-48 60 34 74-44 82 50v116H0z"/>
+    <path fill="#1c1332" d="M137 286h26l70 114H67z"/>
+    <path fill="#ffcf85" d="M148.5 300h3l1 14h-5zM147 328h6l1.5 20h-9zM144.5 364h11l2.5 30h-16z"/>
+  </symbol>
   <symbol id="i-signal" viewBox="0 0 20 14"><g fill="currentColor"><rect x="0" y="9" width="3.4" height="5" rx="1"/><rect x="5.2" y="6.5" width="3.4" height="7.5" rx="1"/><rect x="10.4" y="3.5" width="3.4" height="10.5" rx="1"/><rect x="15.6" y="0" width="3.4" height="14" rx="1"/></g></symbol>
   <symbol id="i-wifi" viewBox="0 0 20 14"><g fill="currentColor"><path d="M10 2.6c2.9 0 5.5 1.1 7.5 3l1.5-1.6A13 13 0 0 0 10 .4 13 13 0 0 0 1 4l1.5 1.6c2-1.9 4.6-3 7.5-3Z"/><path d="M10 6.8c1.8 0 3.4.7 4.6 1.8l1.5-1.6A8.7 8.7 0 0 0 10 4.6 8.7 8.7 0 0 0 3.9 7l1.5 1.6A6.6 6.6 0 0 1 10 6.8Z"/><path d="M10 9c-.9 0-1.8.4-2.4 1L10 13.6l2.4-3.6c-.6-.6-1.5-1-2.4-1Z"/></g></symbol>
   <symbol id="i-battery" viewBox="0 0 28 14"><rect x=".75" y=".75" width="23.5" height="12.5" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/><rect x="2.6" y="2.6" width="19.8" height="8.8" rx="2" fill="currentColor"/><path d="M26 4.8v4.4a2.3 2.3 0 0 0 0-4.4Z" fill="currentColor" fill-opacity=".45"/></symbol>
@@ -90,6 +107,7 @@
       <ul class="site-nav__list">
         <li><a href="#how-it-works">How it works</a></li>
         <li><a href="#computer">On your computer</a></li>
+        <li><a href="#app">Android app</a></li>
         <li><a href="#faq">FAQ</a></li>
       </ul>
       <a class="btn btn--primary btn--sm site-nav__cta" href="#checker" data-focus-checker><svg aria-hidden="true"><use href="#i-download"/></svg>Download a video</a>
@@ -109,7 +127,7 @@
     <div class="hero__glow" aria-hidden="true"></div>
     <div class="container hero__inner">
       <div class="hero__copy">
-        <p class="pill"><span class="dot" aria-hidden="true"></span>Now on the web · Phone app coming soon</p>
+        <a class="pill pill--link" href="#app"><span class="dot" aria-hidden="true"></span>New: Grably for Android<svg aria-hidden="true"><use href="#i-chevron-right"/></svg></a>
         <h1 class="hero__title">Download any video in <span class="hl">one&nbsp;click</span>.</h1>
         <p class="hero__lead">Save videos from TikTok, Instagram, Facebook, X, Pinterest, Twitch and Tumblr right in your browser, on any laptop, PC or Mac. Paste a link, pick a quality, done. Free, with nothing to install.</p>
 
@@ -128,6 +146,15 @@
         </form>
         <div class="dl-card" id="dl-card" hidden></div>
 
+        <!-- The version, size and file name also appear in the Android app section; server/tests/test_deploy.py checks them -->
+        <div class="hero__app">
+          <a class="apk-btn" href="download/Grably-1.4.0.apk" download data-apk>
+            <span class="brand__mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
+            <span class="apk-btn__text"><b>Download for Android</b><small>Version 1.4.0 · 8 MB</small></span>
+            <svg class="apk-btn__arrow" aria-hidden="true"><use href="#i-download"/></svg>
+          </a>
+          <a class="hero__app-help" href="#install">How to install it</a>
+        </div>
 
         <div class="works-with">
           <ul class="works-with__icons" aria-hidden="true">
@@ -316,6 +343,87 @@
     </div>
   </section>
 
+  <!-- ============ ANDROID APP ============ -->
+  <section class="section getapp" id="app">
+    <div class="container">
+      <div class="getapp__inner">
+        <div class="getapp__head" data-reveal>
+          <p class="eyebrow">On your phone</p>
+          <h2>Get Grably for Android.</h2>
+          <p class="section-head__lead">Save videos without leaving the app you're in. Tap Share, pick Grably, and a small Download button pops up right there.</p>
+          <a class="apk-btn" href="download/Grably-1.4.0.apk" download data-apk>
+            <span class="brand__mark"><svg aria-hidden="true"><use href="#i-logo"/></svg></span>
+            <span class="apk-btn__text"><b>Download for Android</b><small>Version 1.4.0 · 8 MB</small></span>
+            <svg class="apk-btn__arrow" aria-hidden="true"><use href="#i-download"/></svg>
+          </a>
+          <p class="getapp__note">Free, with ads. Needs Android 10 or newer.</p>
+        </div>
+
+        <div class="getapp__visual" data-reveal>
+          <div class="droid" aria-hidden="true">
+            <div class="droid__screen">
+              <svg class="droid__video"><use href="#scene-drive"/></svg>
+              <span class="droid__camera"></span>
+              <div class="droid__status"><span>9:41</span><span><svg class="sb-wifi"><use href="#i-wifi"/></svg><svg class="sb-battery"><use href="#i-battery"/></svg></span></div>
+              <div class="droid__rail"><svg><use href="#i-heart"/></svg><svg><use href="#i-comment"/></svg><svg><use href="#i-share"/></svg></div>
+              <span class="droid__scrim"></span>
+              <div class="sheet">
+                <div class="sheet__head"><span class="brand__mark"><svg><use href="#i-logo"/></svg></span><b>Grably</b><svg class="sheet__close"><use href="#i-close"/></svg></div>
+                <div class="sheet__video">
+                  <span class="sheet__thumb"><svg><use href="#scene-drive"/></svg><em>0:38</em></span>
+                  <span class="sheet__info"><small><i class="pf pf--tiktok"><svg><use href="#i-tiktok"/></svg></i>TikTok · @ava.travels</small><b>Golden hour drive along the coast</b></span>
+                </div>
+                <span class="sheet__download"><svg><use href="#i-download"/></svg><b>Download</b><small>MP4 · 1080p</small></span>
+                <span class="sheet__more">Other qualities</span>
+              </div>
+              <span class="droid__home"></span>
+            </div>
+          </div>
+          <div class="scan">
+            <img src="assets/img/app-qr.svg" width="112" height="112" alt="QR code that opens this page on your phone" loading="lazy" decoding="async">
+            <p><b>On a computer?</b> Scan this with your phone's camera.</p>
+          </div>
+        </div>
+
+        <div class="getapp__body" data-reveal>
+          <ul class="computer__list">
+            <li>
+              <span class="computer__icon"><svg aria-hidden="true"><use href="#i-share"/></svg></span>
+              <span><b>Download from the Share menu</b><small>Tap Share in any supported app and pick Grably. You never leave the video.</small></span>
+            </li>
+            <li>
+              <span class="computer__icon"><svg aria-hidden="true"><use href="#i-image"/></svg></span>
+              <span><b>Saved to your gallery</b><small>Videos, photos and whole albums land on your phone, ready to watch offline.</small></span>
+            </li>
+            <li>
+              <span class="computer__icon"><svg aria-hidden="true"><use href="#i-lock"/></svg></span>
+              <span><b>A private folder</b><small>Keep downloads out of your gallery. Your fingerprint or phone PIN opens them.</small></span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="install" id="install" data-reveal>
+        <h3>How to install it</h3>
+        <ol class="install__steps">
+          <li>
+            <span class="install__num" aria-hidden="true">1</span>
+            <span><b>Download the file</b><small>On your phone, tap <strong>Download for Android</strong>. If your browser asks about the file, tap <strong>Download anyway</strong>.</small></span>
+          </li>
+          <li>
+            <span class="install__num" aria-hidden="true">2</span>
+            <span><b>Open it</b><small>Tap <strong>Open</strong> when the download finishes. The first time, Android asks you to allow installs from your browser: tap <strong>Settings</strong> and turn that on.</small></span>
+          </li>
+          <li>
+            <span class="install__num" aria-hidden="true">3</span>
+            <span><b>Tap Install</b><small>If you don't see <strong>Install</strong> yet, go back once. If Google Play Protect offers to scan the app, let it.</small></span>
+          </li>
+        </ol>
+        <p class="install__note">Android asks these questions for every app that doesn't come from Google Play. If you already have Grably from Google Play, update it there instead.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- Ad space: only shown when AdSense is configured (see README) -->
   <aside class="ad-slot" data-ad aria-label="Advertisement">
     <div class="container">
@@ -454,12 +562,12 @@
           <div class="faq__a"><p>Private videos, videos that need a login to watch, and posts that have been removed can't be downloaded. Make sure the link points to a single public video.</p></div>
         </details>
         <details class="faq__item">
-          <summary>When is the phone app coming?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
-          <div class="faq__a"><p>Soon. The Grably app is on its way to the App Store and Google Play. Until then, this website works in your phone's browser too.</p></div>
+          <summary>Is there a phone app?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
+          <div class="faq__a"><p>Yes, for phones with Android 10 or newer. <a href="#app">Get it on this page</a>, open the file, and you're set. There's no iPhone app yet, but this website works in your iPhone's browser too.</p></div>
         </details>
         <details class="faq__item">
           <summary>Is Grably free?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
-          <div class="faq__a"><p>Yes, completely. There's no subscription, no premium plan and no sign-up. Grably is supported by the ads shown on this website, and the phone app will be free too.</p></div>
+          <div class="faq__a"><p>Yes, both the website and the Android app. There's no subscription, no premium plan and no sign-up. Grably is supported by ads.</p></div>
         </details>
         <details class="faq__item">
           <summary>Can I download any video I want?<svg aria-hidden="true"><use href="#i-plus"/></svg></summary>
@@ -488,7 +596,7 @@
           <span class="brand__name">Grably</span>
         </a>
         <p>Save videos from your favorite apps in one tap.</p>
-        <p class="site-footer__soon"><span class="dot" aria-hidden="true"></span>Phone app coming soon to the App Store &amp; Google Play</p>
+        <p class="site-footer__soon"><span class="dot" aria-hidden="true"></span><a href="#app">Grably for Android is out now</a></p>
       </div>
       <nav class="site-footer__nav" aria-label="Footer">
         <div>
@@ -497,6 +605,7 @@
             <li><a href="#checker" data-focus-checker>Download a video</a></li>
             <li><a href="#how-it-works">How it works</a></li>
             <li><a href="#computer">On your computer</a></li>
+            <li><a href="#app">Android app</a></li>
             <li><a href="#faq">FAQ</a></li>
           </ul>
         </div>
@@ -510,7 +619,7 @@
     </div>
     <div class="site-footer__bottom">
       <p>© <span data-year>2026</span> Grably. All rights reserved.</p>
-      <p class="site-footer__legal">Grably is not affiliated with or endorsed by TikTok, Instagram, Facebook, X, Pinterest or any other site it works with. All trademarks belong to their respective owners.</p>
+      <p class="site-footer__legal">Grably is not affiliated with or endorsed by TikTok, Instagram, Facebook, X, Pinterest or any other site it works with. Android is a trademark of Google LLC. All trademarks belong to their respective owners.</p>
     </div>
   </div>
 </footer>

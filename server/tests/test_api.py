@@ -137,6 +137,20 @@ def test_pages_are_compressed_but_downloads_keep_their_length(client, monkeypatc
     assert r.headers["content-length"] == "5000"
 
 
+def test_the_android_app_downloads_from_the_page(client):
+    link = re.search(r'href="(download/[^"]+\.apk)"', client.get("/").text).group(1)
+    r = client.get(f"/{link}", headers={"Accept-Encoding": "gzip"})
+    assert r.status_code == 200
+    assert r.headers["content-type"] == "application/vnd.android.package-archive"
+    assert r.headers["content-disposition"] == "attachment"
+    assert "content-encoding" not in r.headers
+    assert int(r.headers["content-length"]) == len(r.content) == (server_app.PUBLIC / link).stat().st_size
+    assert r.content[:4] == b"PK\x03\x04"
+    assert client.head(f"/{link}").status_code == 200
+    for missing in ("Grably-0.0.1.apk", "..%2Findex.html", "..%2F..%2Fserver%2Fapp.py", ".apk"):
+        assert client.get(f"/download/{missing}").status_code == 404
+
+
 def test_css_and_js_are_versioned_and_cached(client):
     html = client.get("/").text
     css = re.search(r'assets/css/styles\.css\?v=([0-9a-f]{10})', html)

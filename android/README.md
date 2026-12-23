@@ -158,7 +158,7 @@ Run the **Android release** workflow from the Actions tab with a version code hi
 one uploaded to Play so far. It signs the bundle with the upload key, checks the signature
 against Google Play's upload certificate (`ci/play-upload-certificate.pem`), and commits
 `android/release/Grably-<version>.aab` (for Play) and `public/download/Grably-<version>.apk`
-(the test APK on the website).
+(for the website's download button; the main README has the steps to put it on the page).
 
 If the key file in the secrets is an older copy from before its certificate was renamed
 "Grabbly", the workflow puts Play's certificate back on it. A different key is refused.

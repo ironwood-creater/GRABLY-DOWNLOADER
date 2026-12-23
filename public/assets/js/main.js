@@ -20,7 +20,7 @@
   /* ---------- Toast ---------- */
   var toastEl = document.getElementById('toast');
   var toastTimer;
-  function toast(message) {
+  function toast(message, ms) {
     if (!toastEl) return;
     toastEl.textContent = message;
     toastEl.hidden = false;
@@ -30,7 +30,7 @@
     toastTimer = setTimeout(function () {
       toastEl.classList.remove('is-shown');
       setTimeout(function () { toastEl.hidden = true; }, 300);
-    }, 3200);
+    }, ms || 3200);
   }
 
   /* ---------- Header: shadow on scroll + mobile menu ---------- */
@@ -422,6 +422,14 @@
   document.querySelectorAll('[data-focus-checker]').forEach(function (link) {
     link.addEventListener('click', function () {
       if (input) setTimeout(function () { input.focus({ preventScroll: true }); }, reduceMotion ? 0 : 450);
+    });
+  });
+
+  /* ---------- Android app ----------
+   * Phones start the download without showing much, so say what happens next. */
+  document.querySelectorAll('[data-apk]').forEach(function (link) {
+    link.addEventListener('click', function () {
+      toast('Grably is downloading. Open the file on your Android phone to install it.', 6000);
     });
   });
 
