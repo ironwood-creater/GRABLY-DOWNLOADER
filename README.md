@@ -199,7 +199,7 @@ Grably is completely free: there's no subscription or premium plan. The site ear
 ### Setup
 
 1. Deploy the site on your own domain first (AdSense reviews a live site).
-2. Edit `public/privacy.html` and replace **[add your contact email]** with a real email address.
+2. Check that the contact email in `public/privacy.html` is one you read.
 3. Apply at [adsense.google.com](https://adsense.google.com) and add your site.
 4. Set your publisher ID (`ca-pub-…`): on Cloudflare in `ADSENSE_CLIENT` under `vars` in `wrangler.jsonc`, on Vercel and other hosts in the `GRABLY_ADSENSE_CLIENT` environment variable (on Vercel, redeploy after changing it). The site then automatically:
    - adds the `google-adsense-account` verification tag to the page, and
@@ -219,7 +219,7 @@ If you host the page without the Python server, put the two IDs in the `grably-a
 ## Before launch
 
 1. **Terms of use and takedown contact**: a public downloader should have terms of use and a way for rights holders to reach you (for example a DMCA/copyright contact). Have these reviewed by someone qualified.
-2. **Privacy policy**: `public/privacy.html` describes what this website does (links aren't stored, files are deleted after download, IP addresses are only used briefly for rate limiting, and Google AdSense cookies) and what the Android app does. Add your contact email, have it reviewed, and update it if you change how the site or the app works.
+2. **Privacy policy**: `public/privacy.html` describes what this website does (links aren't stored, files are deleted after download, IP addresses are only used briefly for rate limiting, and Google AdSense cookies) and what the Android app does. Have it reviewed, and update it (and the date at the top) if you change how the site or the app works.
 3. **Domain**: if the site moves to its own domain, change `og:image` in `public/index.html` so link previews keep working, and replace the QR code in `public/assets/img/app-qr.svg` (it holds the site's address with `#app` at the end).
 4. **Copy review**: check the FAQ against how the site and app actually behave.
 

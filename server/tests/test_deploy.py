@@ -160,3 +160,9 @@ def test_the_share_picture_exists():
     html = (site.PUBLIC / "index.html").read_text()
     path = re.search(r'property="og:image" content="https://[^/"]+/([^"]+)"', html).group(1)
     assert (site.PUBLIC / path).is_file()
+
+
+def test_the_privacy_page_has_a_real_contact_address():
+    assert re.search(r'href="mailto:([^"@\s]+@[^"@\s]+\.[a-z]+)">\1</a>', (site.PUBLIC / "privacy.html").read_text())
+    for name in site.PAGES:
+        assert "[add" not in (site.PUBLIC / name).read_text(), name
