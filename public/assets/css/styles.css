@@ -127,7 +127,7 @@ strong { font-weight: 600; color: var(--ink); }
   transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease;
 }
 .btn svg { width: 18px; height: 18px; }
-.btn--sm { height: 40px; padding: 0 18px; font-size: 15px; }
+.btn--sm { height: 40px; padding: 0 18px; font-size: 15px; white-space: nowrap; }
 .btn--primary { background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 24px -12px rgba(16, 179, 163, .9); }
 .btn--primary:hover { background: var(--teal-400); transform: translateY(-1px); }
 
@@ -1052,6 +1052,8 @@ strong { font-weight: 600; color: var(--ink); }
 }
 
 @media (max-width: 360px) {
+  .site-header__inner { gap: 12px; }
+  .btn--sm { padding: 0 14px; }
   .checker__paste { display: none; }
   .apk-btn { gap: 12px; }
   .apk-btn b { font-size: 17px; }
