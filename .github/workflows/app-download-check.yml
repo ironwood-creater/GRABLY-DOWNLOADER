@@ -1,0 +1,70 @@
+# Gets the app from the live website on an Android emulator, the way a visitor does: taps the download
+# button in Chrome, installs the file, opens Grably and saves a video with it (app_download_check.py).
+# Run it from the Actions tab ("App download check" → Run workflow) after a new version is on the website.
+name: App download check
+
+on:
+  push:
+    branches: [claude/blissful-knuth-6pfc4b]
+    paths: [".github/workflows/app-download-check.yml", ".github/scripts/app_download_check.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-download-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Get the app from the website
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: Nexus 5X
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: python3 .github/scripts/app_download_check.py https://grably-downloader-server.vercel.app
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: app-download-check
+          if-no-files-found: ignore
+
+      # Small copies in the log as text, for tools that can read logs but not download files
+      - name: Screenshots as text
+        if: always()
+        run: |
+          python3 -m pip install --quiet --break-system-packages pillow
+          python3 - <<'EOF'
+          import base64, io
+          from pathlib import Path
+          from PIL import Image
+          print("::group::Screenshots (JPEG, base64)")
+          for f in sorted(Path("app-download-check").glob("*.png")):
+              small = Image.open(f).convert("RGB")
+              small.thumbnail((400, 712))
+              out = io.BytesIO()
+              small.save(out, "JPEG", quality=60)
+              text = base64.b64encode(out.getvalue()).decode()
+              for i in range(0, len(text), 4000):
+                  print("SHOT", f.stem, text[i:i + 4000])
+          print("::endgroup::")
+          EOF
