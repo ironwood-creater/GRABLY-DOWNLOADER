@@ -28,7 +28,8 @@ SHOTS = ROOT / "app-download-check"
 APP = "com.grabbly.downloader"
 CHROME = "com.android.chrome"
 # Questions phones ask in between. Never answered inside Grably itself, where they could be part of an ad.
-INTERRUPTIONS = r"^(No thanks|Not now|Got it|Use without an account|Accept & continue|Allow)$"
+# "Wait" is for "Pixel Launcher isn't responding", which a slow emulator shows after starting.
+INTERRUPTIONS = r"^(No thanks|Not now|Got it|Use without an account|Accept & continue|Allow|Wait)$"
 
 problems = []
 
@@ -133,8 +134,10 @@ def fetch(address: str) -> bytes:
 
 
 def crashes() -> str:
+    """What the phone logged if Grably crashed or stopped responding."""
     log = adb("logcat", "-d", "-b", "crash")
-    return log if APP in log else ""
+    frozen = [ln for ln in adb("logcat", "-d", "-b", "events", "-s", "am_anr").splitlines() if APP in ln]
+    return (log if APP in log else "") + "\n".join(frozen)
 
 
 def check_running(step: str) -> None:
@@ -163,6 +166,14 @@ def main() -> None:
     phone = adb("shell", "getprop ro.build.version.release") + ", " + adb("shell", "getprop ro.product.model")
     say(f"\nOn a phone with Android {phone}")
     adb("uninstall", APP)
+    adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
+    for _ in range(12):  # until the home screen has loaded and nothing covers it
+        time.sleep(5)
+        if not (busy := find(screen(), r"isn't responding")):
+            break
+        say(f"     (the emulator is still starting: {busy.text})")
+        if wait := find(screen(), r"^(Wait|Close app)$"):
+            tap(wait)
     adb("logcat", "-b", "all", "-c")
     # Skip Chrome's welcome screens, as on a phone that has been used before
     adb("shell", "echo 'chrome --disable-fre --no-first-run --no-default-browser-check' > /data/local/tmp/chrome-command-line")
@@ -175,7 +186,9 @@ def main() -> None:
 
 def get_the_file(link, newest: Path) -> None:
     address = BASE + "/" if link else f"{BASE}/download/{newest.name}"
-    adb("shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", address, "-p", CHROME)
+    started = adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d", address, "-p", CHROME)
+    if "Status: ok" not in started:
+        say(f"     Starting Chrome: {started[:600]}")
     if link:
         need(wait_for(r"^Paste a video link to download it", CHROME, 90), "the website opens in Chrome")
         shot("website")

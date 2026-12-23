@@ -36,6 +36,8 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: Nexus 5X
+          cores: 4
+          ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: python3 .github/scripts/app_download_check.py https://grably-downloader-server.vercel.app
