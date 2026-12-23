@@ -1,6 +1,7 @@
 # Builds the signed Google Play release and commits it to the branch:
 #   android/release/Grably-<version>.aab  (upload this to Play Console)
-#   public/download/Grably-<version>.apk  (the test APK on the website, signed with the same key)
+#   public/download/Grably-<version>.apk  (for the website's download button, signed with the same key;
+#                                          README.md has the steps to put it on the page)
 # Needs the upload key in the repository's secrets (see android/README.md). Run it from the
 # Actions tab with a version code higher than every one uploaded to Play so far.
 name: Android release

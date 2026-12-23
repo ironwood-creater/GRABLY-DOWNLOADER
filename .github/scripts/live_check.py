@@ -6,6 +6,7 @@ Prints one line per check. Fails when a page or file is broken, or when a platfo
 that works; single samples may fail, because people delete their posts.
 """
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -90,12 +91,14 @@ def main():
     must(status == 200, f"privacy page {status}")
     status, _, body, _, t = request("GET", "/api/health")
     must(status == 200, f"health {status} {body.decode(errors='replace')} in {t:.1f}s")
-    if BASE == "https://grably-downloader-server.vercel.app":
-        check_old_address()
-
-    # Files in public/download are served whole: test builds of the Android app as an Android
-    # package, demo videos as MP4
+    # Files in public/download are served whole: the Android app as an Android package, its demo
+    # video as MP4. The download buttons lead to the app.
     downloads = Path(__file__).resolve().parents[2] / "public" / "download"
+    apps = {f"download/{f.name}" for f in downloads.glob("*.apk")}
+    linked = set(re.findall(r'href="([^"]+\.apk)"', html.decode(errors="replace")))
+    must(linked and linked <= apps, f"download buttons lead to {sorted(linked) or 'nothing'}")
+    if BASE == "https://grably-downloader-server.vercel.app":
+        check_old_addresses(linked)
     for file in sorted(downloads.glob("*.apk")) + sorted(downloads.glob("*.mp4")):
         s, h, head, size, t = request("GET", "/download/" + urllib.parse.quote(file.name), read_limit=12)
         if file.suffix == ".apk":
@@ -142,12 +145,14 @@ def main():
     print("\nEverything works")
 
 
-def check_old_address():
-    """The old address serves the API in place (for app 1.3.0) and sends everything else here."""
+def check_old_addresses(app_links):
+    """The old address serves the API in place (for app 1.3.0) and sends everything else here.
+    Links to older app versions lead to the one on the page."""
     status, _, body, _, _ = request("GET", OLD_BASE + "/api/health")
     must(status == 200 and b'"ok"' in body, f"old address API health {status} (app 1.3.0 still uses it)")
-    for path in ("/", "/privacy", "/download/grabbly-background-download.mp4", "/download/Grabbly-1.3.0.apk"):
-        req = urllib.request.Request(OLD_BASE + path, method="HEAD", headers=UA)
+    for address in (OLD_BASE + "/", OLD_BASE + "/privacy", OLD_BASE + "/download/grabbly-background-download.mp4",
+                    OLD_BASE + "/download/Grabbly-1.3.0.apk", BASE + "/download/Grably-1.3.1.apk"):
+        req = urllib.request.Request(address, method="HEAD", headers=UA)
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 final, status = r.url, r.status
@@ -155,7 +160,8 @@ def check_old_address():
             final, status = e.url, e.code
         except Exception as e:
             final, status = str(e), 0
-        must(status == 200 and final.startswith(BASE), f"old address {path} -> {final} {status}")
+        right = final in {f"{BASE}/{link}" for link in app_links} if address.endswith(".apk") else final.startswith(BASE)
+        must(status == 200 and right, f"old address {address} -> {final} {status}")
 
 
 def check_photos():
